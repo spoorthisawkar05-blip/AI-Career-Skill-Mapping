@@ -1,0 +1,18 @@
+
+{
+    "education": "Computer Science",
+    "skills": [
+        "Python",
+        "SQL",
+        "Excel"
+    ],
+    "interests": [
+        "Data Analysis",
+        "Statistics",
+        "Business"
+    ],
+    "goals": [
+        "Become a Data Analyst",
+        "Work with Data"
+    ]
+}
