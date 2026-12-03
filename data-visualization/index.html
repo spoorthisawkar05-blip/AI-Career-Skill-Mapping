@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career & Skill Mapping Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header class="header">
+        <div>
+            <h1>Career & Skill Mapping</h1>
+            <p>AI-powered career insights and skill development</p>
+        </div>
+        <span class="status">Dashboard Preview</span>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h2>Welcome to Your Career Dashboard!</h2>
+            <p>Explore your skills, identify skill gaps and track your career progress.</p>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Career Match</h3>
+                <p class="stat-value" id="careerMatch">85%</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Skills Identified</h3>
+                <p class="stat-value" id="skillsCount">8</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Learning Progress</h3>
+                <p class="stat-value" id="learningProgress">65%</p>
+            </div>
+        </section>
+
+        <section class="chart-grid">
+            <div class="chart-card">
+                <h2>Skill Proficiency</h2>
+                <canvas id="skillChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>Skill Gap Analysis</h2>
+                <canvas id="gapChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>Career Match Comparison</h2>
+                <canvas id="careerChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>Learning Progress</h2>
+                <canvas id="progressChart"></canvas>
+            </div>
+        </section>
+
+        <section class="recommendations">
+            <h2>Recommended Career Path</h2>
+            <div id="careerRecommendation">
+                Loading career recommendations...
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Team FARMS | IGNITRON 2K26</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
