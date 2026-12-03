@@ -18,15 +18,35 @@ WEIGHTS = {
 }
 
 
-# Common alternative names
+# Common alternative names and frontend skill/interest IDs
 SYNONYMS = {
     "js": "javascript",
+    "javascript": "programming",
     "ml": "machine learning",
+    "ml-basics": "machine learning",
     "ai": "artificial intelligence",
+    "data-ai": "artificial intelligence",
     "ui ux": "user experience",
     "ui/ux": "user experience",
+    "design-ux": "user experience",
+    "ui-design": "visual design",
+    "ux-research": "user research",
+    "html-css": "html",
+    "databases-sql": "sql",
+    "apis-rest": "programming",
     "problem-solving": "problem solving",
+    "data-viz": "data visualization",
     "data visualisation": "data visualization",
+    "pandas-numpy": "data analysis",
+    "spreadsheets": "excel",
+    "security-basics": "security fundamentals",
+    "threat-analysis": "cybersecurity",
+    "security": "cybersecurity",
+    "building-apps": "software development",
+    "cloud-infra": "technology",
+    "automation": "technology",
+    "research": "data analysis",
+    "product-leadership": "business",
     "c++": "cpp"
 }
 

@@ -34,6 +34,7 @@ export async function renderProgressView(container, navigate) {
           </div>
           <div class="row-wrap no-print">
             <button type="button" class="btn btn-primary btn-sm" id="logSessionBtn">+ Log Study Session</button>
+            <a href="http://127.0.0.1:3000/" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">Open Data Visualization ↗</a>
             <button type="button" class="btn btn-light btn-sm" id="printReportBtn">Print / Save PDF</button>
             <button type="button" class="btn btn-light btn-sm" id="exportReportJsonBtn">Export JSON Report</button>
           </div>
@@ -176,7 +177,7 @@ export async function renderProgressView(container, navigate) {
           </form>
         `,
         onMount: (bodyEl, close) => {
-          bodyEl.querySelector('#studyLogForm')?.addEventListener('submit', (e) => {
+          bodyEl.querySelector('#studyLogForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const topic = bodyEl.querySelector('#logTopic').value.trim();
             const hours = Number(bodyEl.querySelector('#logHours').value);
@@ -194,6 +195,7 @@ export async function renderProgressView(container, navigate) {
             }
 
             store.addStudyLog({ topic, hours, date, skillId });
+            await PathPilotAPI.addStudyLog({ topic, hours, date, skillId });
             close();
             showToast('Study session logged!');
             render();

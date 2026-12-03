@@ -1,6 +1,6 @@
 /* Administrator Platform Dashboard (Exclusive Platform-Wide Editing Controls) */
 
-import { getApiMode } from '../api.js';
+import { PathPilotAPI, getApiMode } from '../api.js';
 import { CAREER_CATALOG } from '../data/careers.js';
 import { SKILL_CATALOG, SKILL_CATEGORIES } from '../data/skills.js';
 import { store } from '../store.js';
@@ -162,7 +162,7 @@ export function renderAdminDashboardView(container, navigate) {
       btn.addEventListener('click', () => navigate(btn.dataset.go));
     });
 
-    container.querySelector('#adminSkillForm')?.addEventListener('submit', (e) => {
+    container.querySelector('#adminSkillForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = container.querySelector('#adminSkillErr');
       const name = container.querySelector('#adminSkillName').value.trim();
@@ -181,29 +181,36 @@ export function renderAdminDashboardView(container, navigate) {
         err.textContent = 'That skill has already been added.';
         return;
       }
+      await PathPilotAPI.addAdminSkill({ name, category });
       err.textContent = '';
       showToast(`Added "${name}" to platform skills taxonomy.`);
       render();
     });
 
     container.querySelectorAll('[data-remove-admin-skill]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        store.removeAdminSkill(btn.dataset.removeAdminSkill);
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.removeAdminSkill;
+        await PathPilotAPI.removeAdminSkill(id);
+        store.removeAdminSkill(id);
         showToast('Removed custom platform skill.');
         render();
       });
     });
 
     container.querySelectorAll('[data-set-status]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        store.setPostingStatus(btn.dataset.setStatus, btn.dataset.status);
-        showToast(`Posting marked as ${btn.dataset.status}.`);
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.setStatus;
+        const status = btn.dataset.status;
+        await PathPilotAPI.setPostingStatus(id, status);
+        store.setPostingStatus(id, status);
+        showToast(`Posting marked as ${status}.`);
         render();
       });
     });
 
     container.querySelectorAll('[data-career-outlook]').forEach((sel) => {
-      sel.addEventListener('change', () => {
+      sel.addEventListener('change', async () => {
+        await PathPilotAPI.setCareerOutlookOverride(sel.dataset.careerOutlook, sel.value);
         store.setCareerOutlookOverride(sel.dataset.careerOutlook, sel.value);
         showToast('Updated career track demo tier.');
       });

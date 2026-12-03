@@ -125,26 +125,47 @@ export async function renderSkillGapView(container, navigate) {
       </section>
     `;
 
-    container.querySelector('#gapCareerSelect')?.addEventListener('change', (e) => {
+    container.querySelector('#gapCareerSelect')?.addEventListener('change', async (e) => {
       store.setTargetCareer(e.target.value);
+      await PathPilotAPI.updateTargetCareer({ targetCareerId: e.target.value });
       render();
     });
 
     container.querySelector('[data-go="roadmap"]')?.addEventListener('click', () => navigate('roadmap'));
 
     container.querySelectorAll('[data-boost-skill]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         const id = btn.dataset.boostSkill;
         const curr = Number(btn.dataset.current) || 0;
         store.setSkillLevel(id, Math.min(95, curr + 10));
+        const st = store.getState();
+        await PathPilotAPI.saveAssessment({
+          education: st.profile.education,
+          fieldStudy: st.profile.fieldStudy,
+          interests: st.interests,
+          skills: st.skills,
+          workStyle: st.workStyle,
+          weeklyHours: st.profile.weeklyHours,
+          completed: st.assessmentCompleted
+        });
         showToast('Logged +10% skill practice! Radar updated.');
         render();
       });
     });
 
     container.querySelectorAll('[data-gap-slider]').forEach((slider) => {
-      slider.addEventListener('change', () => {
+      slider.addEventListener('change', async () => {
         store.setSkillLevel(slider.dataset.gapSlider, Number(slider.value));
+        const st = store.getState();
+        await PathPilotAPI.saveAssessment({
+          education: st.profile.education,
+          fieldStudy: st.profile.fieldStudy,
+          interests: st.interests,
+          skills: st.skills,
+          workStyle: st.workStyle,
+          weeklyHours: st.profile.weeklyHours,
+          completed: st.assessmentCompleted
+        });
         showToast('Skill proficiency updated.');
         render();
       });

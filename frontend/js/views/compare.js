@@ -18,10 +18,14 @@ export async function renderCompareView(container, navigate) {
     const { recommendations } = await PathPilotAPI.fetchRecommendations(state);
     const recMap = new Map(recommendations.map((r) => [r.career.id, r]));
 
-    const selectedItems = state.compareCareerIds
+    let selectedItems = state.compareCareerIds
       .map((id) => recMap.get(id))
       .filter(Boolean)
       .slice(0, 3);
+
+    if (selectedItems.length < 2) {
+      selectedItems = recommendations.slice(0, 3);
+    }
 
     // Build shared radar axes across top skills of selected careers
     const axisSkillIds = [];

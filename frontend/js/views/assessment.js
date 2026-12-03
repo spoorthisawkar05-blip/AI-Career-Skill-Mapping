@@ -339,14 +339,33 @@ export function renderAssessmentView(container, navigate) {
       e.preventDefault();
       if (!validateAndSaveStep()) return;
 
-      const { recommendations } = await PathPilotAPI.fetchRecommendations(store.getState());
+      const latest = store.getState();
+      await PathPilotAPI.saveAssessment({
+        education: latest.profile.education,
+        fieldStudy: latest.profile.fieldStudy,
+        preferredDomain: latest.profile.preferredDomain,
+        interests: latest.interests,
+        skills: latest.skills,
+        workStyle: latest.workStyle,
+        weeklyHours: latest.profile.weeklyHours,
+        learningStyle: latest.profile.learningStyle,
+        completed: true
+      });
+
+      const { mode, recommendations } = await PathPilotAPI.fetchRecommendations(store.getState());
       const topCareerId = recommendations[0]?.career?.id || 'fullstack-dev';
+      const compareIds = recommendations.slice(0, 3).map((r) => r.career.id);
       store.setState({
         assessmentCompleted: true,
         targetCareerId: topCareerId,
-        compareCareerIds: recommendations.slice(0, 3).map((r) => r.career.id)
+        compareCareerIds: compareIds
       });
-      showToast('Local demo career recommendations generated!');
+      await PathPilotAPI.updateTargetCareer({ targetCareerId: topCareerId, compareCareerIds: compareIds });
+      showToast(
+        mode === 'python-ai-engine'
+          ? 'Python AI Engine career recommendations generated!'
+          : 'Local demo career recommendations generated!'
+      );
       navigate('recommendations');
     });
   }

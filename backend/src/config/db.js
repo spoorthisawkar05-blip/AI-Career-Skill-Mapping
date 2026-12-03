@@ -1,25 +1,49 @@
 const mysql = require("mysql2/promise");
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
+const dbConfig = {
+  host: process.env.DB_HOST || "127.0.0.1",
+  port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD,
+  password: process.env.DB_PASSWORD || "",
   database: process.env.DB_NAME || "ai_career_mapping",
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  connectTimeout: 10000
-});
+  connectTimeout: 4000
+};
+
+const pool = mysql.createPool(dbConfig);
 
 async function testConnection() {
   const connection = await pool.getConnection();
-
   try {
     await connection.ping();
-    console.log("MySQL database connected successfully!");
+    return true;
   } finally {
     connection.release();
   }
 }
 
-module.exports = { pool, testConnection };
+async function verifyMysqlStatus() {
+  try {
+    await testConnection();
+    return {
+      configured: Boolean(process.env.DB_PASSWORD || process.env.DB_HOST),
+      connected: true,
+      host: dbConfig.host,
+      port: dbConfig.port,
+      database: dbConfig.database
+    };
+  } catch (error) {
+    return {
+      configured: Boolean(process.env.DB_PASSWORD),
+      connected: false,
+      host: dbConfig.host,
+      port: dbConfig.port,
+      database: dbConfig.database,
+      error: error.code || error.message
+    };
+  }
+}
+
+module.exports = { pool, testConnection, verifyMysqlStatus };

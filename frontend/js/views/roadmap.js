@@ -103,8 +103,9 @@ export async function renderRoadmapView(container, navigate) {
       </section>
     `;
 
-    container.querySelector('#roadmapCareerSelect')?.addEventListener('change', (e) => {
+    container.querySelector('#roadmapCareerSelect')?.addEventListener('change', async (e) => {
       store.setTargetCareer(e.target.value);
+      await PathPilotAPI.updateTargetCareer({ targetCareerId: e.target.value });
       render();
     });
 
@@ -118,9 +119,18 @@ export async function renderRoadmapView(container, navigate) {
     });
 
     container.querySelectorAll('[data-milestone]').forEach((checkbox) => {
-      checkbox.addEventListener('change', () => {
-        store.toggleMilestone(checkbox.dataset.milestone, checkbox.dataset.skill);
-        showToast(checkbox.checked ? 'Milestone completed! Linked skill boosted.' : 'Milestone unmarked.');
+      checkbox.addEventListener('change', async () => {
+        const milestoneId = checkbox.dataset.milestone;
+        const linkedSkillId = checkbox.dataset.skill;
+        const isChecked = checkbox.checked;
+        store.toggleMilestone(milestoneId, linkedSkillId);
+        await PathPilotAPI.updateMilestones({
+          milestoneId,
+          completed: isChecked,
+          linkedSkillId: isChecked ? linkedSkillId : null,
+          completedMilestones: store.getState().completedMilestones
+        });
+        showToast(isChecked ? 'Milestone completed! Linked skill boosted.' : 'Milestone unmarked.');
         render();
       });
     });

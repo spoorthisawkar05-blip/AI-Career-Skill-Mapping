@@ -6,7 +6,8 @@
   "scripts": {
     "test": "jest --runInBand",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "verify:mysql": "node src/verify-mysql.js"
   },
   "keywords": [],
   "author": "",

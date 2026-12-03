@@ -4,12 +4,31 @@ import { DEMO_PERSONAS } from './data/skills.js';
 
 const STORAGE_KEY = 'pathpilot_farms_state_v2';
 const SESSION_ROLE_KEY = 'pathpilotRole';
+const SESSION_TOKEN_KEY = 'pathpilotToken';
+const SESSION_USER_KEY = 'pathpilotUser';
 export const VALID_ROLES = ['student', 'company', 'admin'];
 
 export function getSessionRole() {
   try {
     const role = sessionStorage.getItem(SESSION_ROLE_KEY);
     return VALID_ROLES.includes(role) ? role : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getAuthToken() {
+  try {
+    return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function getSessionUser() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_USER_KEY);
+    return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
@@ -28,6 +47,8 @@ export function setSessionRole(role) {
 export function clearSessionRole() {
   try {
     sessionStorage.removeItem(SESSION_ROLE_KEY);
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    sessionStorage.removeItem(SESSION_USER_KEY);
   } catch {
     // Ignore sessionStorage errors cleanly
   }
@@ -404,6 +425,21 @@ class Store {
     const theme = this.state.theme;
     this.state = { ...createInitialState(), theme };
     this.notify();
+  }
+
+  hydrateFromServer(patch) {
+    this.state = {
+      ...this.state,
+      ...patch,
+      profile: patch.profile ? { ...this.state.profile, ...patch.profile } : this.state.profile,
+      companyAccount: patch.companyAccount
+        ? { ...this.state.companyAccount, ...patch.companyAccount }
+        : this.state.companyAccount,
+      adminAccount: patch.adminAccount
+        ? { ...this.state.adminAccount, ...patch.adminAccount }
+        : this.state.adminAccount
+    };
+    this.save();
   }
 }
 

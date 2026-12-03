@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PathPilot — Role-based Demo Login for Student, Company, and Administrator access.">
-  <title>PathPilot | Login</title>
+  <meta name="description" content="PathPilot — Role-based Login and Registration connected to Team FARMS Backend.">
+  <title>PathPilot | Login &amp; Register</title>
   <link rel="stylesheet" href="./styles/tokens.css">
   <link rel="stylesheet" href="./styles/base.css">
   <link rel="stylesheet" href="./styles/components.css">
@@ -21,18 +21,18 @@
     }
     .login-wrap {
       width: 100%;
-      max-width: 450px;
+      max-width: 470px;
     }
     .login-card {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--radius-xl);
-      padding: 34px 30px;
+      padding: 32px 28px;
       box-shadow: var(--shadow-lg);
     }
     .login-head {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .login-logo {
       display: inline-flex;
@@ -41,7 +41,32 @@
       font-weight: 850;
       font-size: 1.45rem;
       letter-spacing: -0.04em;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--paper);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    .auth-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--brand-ink);
+      box-shadow: var(--shadow-sm);
     }
     .password-wrap {
       position: relative;
@@ -77,7 +102,7 @@
       font-size: 0.88rem;
       font-weight: 650;
       text-align: center;
-      margin: 12px 0 0;
+      margin: 10px 0 0;
     }
   </style>
 </head>
@@ -89,14 +114,19 @@
           <span class="brand-mark">P</span>
           <span>PathPilot</span>
         </div>
-        <p class="muted" style="margin:0;font-size:.94rem">Your Career. Your Future. · Team FARMS</p>
+        <p class="muted" style="margin:0;font-size:.92rem">Your Career. Your Future. · Team FARMS</p>
       </div>
 
-      <div id="activeSessionBox" class="hidden" style="margin-bottom:18px;padding:12px 14px;border-radius:14px;background:var(--brand-soft);border:1px solid var(--brand)">
+      <div id="activeSessionBox" class="hidden" style="margin-bottom:16px;padding:12px 14px;border-radius:14px;background:var(--brand-soft);border:1px solid var(--brand)">
         <div class="row-between">
           <span style="font-size:.86rem">Signed in as <strong id="activeSessionRole"></strong></span>
           <a id="continueDashboardLink" href="./index.html" class="btn btn-primary btn-sm">Open Dashboard →</a>
         </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button type="button" class="auth-tab active" id="tabLogin" role="tab" aria-selected="true">Sign In</button>
+        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">Create Account</button>
       </div>
 
       <form id="loginForm" class="stack-md" novalidate>
@@ -110,32 +140,60 @@
         </div>
 
         <div class="field">
+          <label for="loginEmail">Email (optional for demo role login)</label>
+          <input type="email" id="loginEmail" class="input" placeholder="Leave blank for demo role or enter registered email" autocomplete="email">
+        </div>
+
+        <div class="field">
           <label for="password">Password</label>
           <div class="password-wrap">
-            <input
-              type="password"
-              id="password"
-              class="input"
-              placeholder="Enter demo role password"
-              autocomplete="current-password"
-              required
-            >
+            <input type="password" id="password" class="input" placeholder="Enter your password" autocomplete="current-password" required>
             <button type="button" class="toggle-pw" id="togglePassword" aria-pressed="false">Show</button>
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%">
-          Login to PathPilot →
-        </button>
-
-        <p class="login-status" id="message" role="status" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary" style="width:100%">Login to PathPilot →</button>
       </form>
 
-      <div class="demo-note">
-        <strong>Demo Safeguard Notice:</strong> Role login uses client-side demo checks (`sessionStorage`) for IGNITRON 2K26 presentation only. Production security requires backend authentication.
+      <form id="registerForm" class="stack-md hidden" novalidate>
+        <div class="field">
+          <label for="regRole">Register As</label>
+          <select id="regRole" class="select" required>
+            <option value="student">Student</option>
+            <option value="company">Company Partner</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="regName">Full Name / Contact Name</label>
+          <input type="text" id="regName" class="input" placeholder="e.g., Ananya Rao" required>
+        </div>
+
+        <div class="field hidden" id="regCompanyField">
+          <label for="regCompanyName">Company Name</label>
+          <input type="text" id="regCompanyName" class="input" placeholder="e.g., NovaTech Labs">
+        </div>
+
+        <div class="field">
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" class="input" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+
+        <div class="field">
+          <label for="regPassword">Password (min 6 characters)</label>
+          <input type="password" id="regPassword" class="input" placeholder="Create a password" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%">Create Account &amp; Continue →</button>
+      </form>
+
+      <p class="login-status" id="message" role="status" aria-live="polite"></p>
+
+      <div class="demo-note" id="backendModeNote">
+        Authenticates against the Node.js/Express Backend (<code>http://127.0.0.1:5000/api/auth</code>) with signed session tokens and server-side role checks.
       </div>
 
-      <div class="row-between" style="margin-top:18px;font-size:.83rem">
+      <div class="row-between" style="margin-top:16px;font-size:.83rem">
         <a href="./index.html#landing" class="muted" style="text-decoration:underline">← Explore Public Landing Page</a>
         <span class="muted">© 2026 PathPilot</span>
       </div>
@@ -144,28 +202,26 @@
 
   <script>
     (function () {
-      const credentials = {
-        admin: 'admin@1234',
-        student: 'student@1234',
-        company: 'company@1234'
-      };
-
+      const API_BASE = window.PATHPILOT_API_URL || 'http://127.0.0.1:5000/api';
       const roleDashboards = {
         student: './index.html#recommendations',
         company: './index.html#company-dashboard',
         admin: './index.html#admin-dashboard'
+      };
+      const offlineFallbackCredentials = {
+        admin: 'admin@1234',
+        student: 'student@1234',
+        company: 'company@1234'
       };
 
       try {
         const raw = localStorage.getItem('pathpilot_farms_state_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.theme) {
-            document.documentElement.setAttribute('data-theme', parsed.theme);
-          }
+          if (parsed && parsed.theme) document.documentElement.setAttribute('data-theme', parsed.theme);
         }
       } catch {
-        // Ignore storage read issues
+        // Ignore
       }
 
       const existingRole = sessionStorage.getItem('pathpilotRole');
@@ -180,6 +236,30 @@
         }
       }
 
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const message = document.getElementById('message');
+
+      function switchMode(mode) {
+        message.textContent = '';
+        const isLogin = mode === 'login';
+        tabLogin.classList.toggle('active', isLogin);
+        tabRegister.classList.toggle('active', !isLogin);
+        tabLogin.setAttribute('aria-selected', String(isLogin));
+        tabRegister.setAttribute('aria-selected', String(!isLogin));
+        loginForm.classList.toggle('hidden', !isLogin);
+        registerForm.classList.toggle('hidden', isLogin);
+      }
+
+      tabLogin.addEventListener('click', () => switchMode('login'));
+      tabRegister.addEventListener('click', () => switchMode('register'));
+
+      document.getElementById('regRole').addEventListener('change', (e) => {
+        document.getElementById('regCompanyField').classList.toggle('hidden', e.target.value !== 'company');
+      });
+
       const toggleBtn = document.getElementById('togglePassword');
       const pwInput = document.getElementById('password');
       toggleBtn.addEventListener('click', function () {
@@ -189,11 +269,18 @@
         this.setAttribute('aria-pressed', String(show));
       });
 
-      document.getElementById('loginForm').addEventListener('submit', function (event) {
+      function saveSessionAndRedirect(role, token, user, redirectUrl) {
+        sessionStorage.setItem('pathpilotRole', role);
+        if (token) sessionStorage.setItem('pathpilotToken', token);
+        if (user) sessionStorage.setItem('pathpilotUser', JSON.stringify(user));
+        window.location.replace(redirectUrl || roleDashboards[role] || './index.html#landing');
+      }
+
+      loginForm.addEventListener('submit', async function (event) {
         event.preventDefault();
         const role = document.getElementById('role').value;
+        const email = document.getElementById('loginEmail').value.trim();
         const password = pwInput.value;
-        const message = document.getElementById('message');
 
         if (!password) {
           message.style.color = 'var(--rose-ink)';
@@ -202,17 +289,80 @@
           return;
         }
 
-        if (credentials[role] === password) {
-          sessionStorage.setItem('pathpilotRole', role);
+        try {
+          const res = await fetch(`${API_BASE}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role, email: email || undefined, password })
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            message.style.color = 'var(--rose-ink)';
+            message.textContent = data.message || 'Incorrect credentials. Please try again.';
+            pwInput.focus();
+            return;
+          }
+
           message.style.color = 'var(--mint-ink)';
           message.textContent = 'Login successful! Redirecting to your dashboard...';
-          setTimeout(() => {
-            window.location.replace(roleDashboards[role] || './index.html#landing');
-          }, 450);
-        } else {
+          setTimeout(() => saveSessionAndRedirect(data.user.role, data.token, data.user), 300);
+        } catch {
+          if (!email && offlineFallbackCredentials[role] === password) {
+            message.style.color = 'var(--amber-ink)';
+            message.textContent = 'Backend offline — entering client-side demo fallback...';
+            setTimeout(() => saveSessionAndRedirect(role, '', { role, fullName: `Demo ${role}` }), 450);
+          } else {
+            message.style.color = 'var(--rose-ink)';
+            message.textContent = 'Backend API unreachable. Start Node backend on port 5000 or use demo role credentials.';
+          }
+        }
+      });
+
+      registerForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const role = document.getElementById('regRole').value;
+        const fullName = document.getElementById('regName').value.trim();
+        const companyName = document.getElementById('regCompanyName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+
+        if (!fullName || fullName.length < 2) {
           message.style.color = 'var(--rose-ink)';
-          message.textContent = 'Incorrect password. Please try again.';
-          pwInput.focus();
+          message.textContent = 'Please enter your full name (at least 2 characters).';
+          return;
+        }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          message.style.color = 'var(--rose-ink)';
+          message.textContent = 'Please enter a valid email address.';
+          return;
+        }
+        if (!password || password.length < 6) {
+          message.style.color = 'var(--rose-ink)';
+          message.textContent = 'Password must be at least 6 characters.';
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role, fullName, companyName, email, password })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            message.style.color = 'var(--rose-ink)';
+            message.textContent = data.message || 'Registration failed.';
+            return;
+          }
+
+          message.style.color = 'var(--mint-ink)';
+          message.textContent = 'Account created! Redirecting...';
+          const dest = role === 'company' ? './index.html#company-dashboard' : './index.html#account';
+          setTimeout(() => saveSessionAndRedirect(data.user.role, data.token, data.user, dest), 350);
+        } catch {
+          message.style.color = 'var(--rose-ink)';
+          message.textContent = 'Registration requires the Node.js Backend running on port 5000.';
         }
       });
     })();

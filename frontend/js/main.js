@@ -1,7 +1,8 @@
 /* PathPilot Application Entry Point, Role-Based Route Guards & Hash Router */
 
+import { PathPilotAPI } from './api.js';
 import { renderHeader, requestLogout } from './components/navbar.js';
-import { getSessionRole, store } from './store.js';
+import { clearSessionRole, getAuthToken, getSessionRole, store } from './store.js';
 import { showToast } from './utils.js';
 import { renderAccountView } from './views/account.js';
 import { renderAdminDashboardView } from './views/adminDashboard.js';
@@ -158,7 +159,73 @@ function stripLegacyQueryParams() {
   }
 }
 
-function init() {
+async function hydrateAuthenticatedSession(role) {
+  const token = getAuthToken();
+  if (!role || !token) return;
+
+  const sessionCheck = await PathPilotAPI.verifySession();
+  if (!sessionCheck.ok && sessionCheck.status === 401) {
+    clearSessionRole();
+    redirectToLogin();
+    return false;
+  }
+
+  const currentUid = sessionCheck.user?.id || null;
+  if (currentUid && store.getState().lastUserId && store.getState().lastUserId !== currentUid) {
+    store.resetAll();
+  }
+  const patch = currentUid ? { lastUserId: currentUid } : {};
+
+  const [accRes, taxRes] = await Promise.all([
+    PathPilotAPI.getMyAccount(),
+    PathPilotAPI.getPlatformTaxonomy()
+  ]);
+  if (taxRes?.success) {
+    patch.adminSkills = taxRes.adminSkills || [];
+    patch.adminCareerOverrides = taxRes.careerOverrides || {};
+  }
+
+  if (accRes?.success && accRes.account) {
+    if (role === 'student') patch.profile = accRes.account;
+    if (role === 'company') patch.companyAccount = accRes.account;
+    if (role === 'admin') patch.adminAccount = accRes.account;
+  }
+
+  if (role === 'student') {
+    const [assessRes, progRes] = await Promise.all([
+      PathPilotAPI.getMyAssessment(),
+      PathPilotAPI.getProgress()
+    ]);
+    if (assessRes?.success && assessRes.assessment) {
+      const a = assessRes.assessment;
+      patch.interests = a.interests || [];
+      patch.skills = a.skills || {};
+      patch.workStyle = a.workStyle || store.getState().workStyle;
+      patch.assessmentCompleted = Boolean(a.completed);
+    }
+    if (progRes?.success && progRes.progress) {
+      patch.targetCareerId = progRes.progress.targetCareerId || store.getState().targetCareerId;
+      patch.compareCareerIds = progRes.progress.compareCareerIds || store.getState().compareCareerIds;
+      patch.completedMilestones = progRes.progress.completedMilestones || [];
+      patch.studyLogs = progRes.progress.studyLogs || [];
+    }
+  } else if (role === 'company') {
+    const postRes = await PathPilotAPI.getCompanyPostings();
+    if (postRes?.success) patch.companyPostings = postRes.postings || [];
+  } else if (role === 'admin') {
+    const adminRes = await PathPilotAPI.getAdminOverview();
+    if (adminRes?.success) {
+      patch.companyPostings = adminRes.postings || [];
+      patch.adminSkills = adminRes.adminSkills || [];
+      patch.adminCareerOverrides = adminRes.careerOverrides || {};
+    }
+  }
+
+  store.hydrateFromServer(patch);
+  return true;
+}
+
+async function init() {
   stripLegacyQueryParams();
 
   const rawHash = window.location.hash.replace(/^#/, '');
@@ -176,6 +243,9 @@ function init() {
   }
 
   store.state = { ...store.state, activeView: initialView };
+
+  const hydrated = await hydrateAuthenticatedSession(check.role);
+  if (hydrated === false) return;
 
   store.subscribe((state) => {
     document.documentElement.setAttribute('data-theme', state.theme || 'light');

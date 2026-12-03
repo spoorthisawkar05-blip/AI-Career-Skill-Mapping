@@ -1,85 +1,78 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Career & Skill Mapping Dashboard</title>
-
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Chart.js library -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Career &amp; Skill Mapping Dashboard — Data Visualization</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+  <header class="header">
+    <div>
+      <h1>Career &amp; Skill Mapping Analytics</h1>
+      <p>Live charts powered by Backend API, Python AI Engine &amp; MongoDB</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="status" id="dataSourceBadge">Connecting...</span>
+      <button type="button" id="refreshBtn" style="padding:8px 14px;border-radius:10px;border:0;background:#fff;color:#1d4ed8;font-weight:700;cursor:pointer">Refresh</button>
+      <a href="http://127.0.0.1:4173/index.html#progress" style="padding:8px 14px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-weight:700;font-size:13px">← Back to PathPilot</a>
+    </div>
+  </header>
 
-    <header class="header">
-        <div>
-            <h1>Career & Skill Mapping</h1>
-            <p>AI-powered career insights and skill development</p>
-        </div>
-        <span class="status">Dashboard Preview</span>
-    </header>
+  <main class="container">
+    <section class="welcome">
+      <h2 id="welcomeTitle">Welcome to Your Career Analytics!</h2>
+      <p id="welcomeSubtitle">Explore your skills, identify skill gaps, and track your career progress using actual available data.</p>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button type="button" id="loadSampleBtn" style="padding:7px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-weight:600;cursor:pointer">Preview Sample JSON (Demo)</button>
+      </div>
+    </section>
 
-    <main class="container">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <h3>Top Career Match</h3>
+        <p class="stat-value" id="careerMatch">—</p>
+      </div>
+      <div class="stat-card">
+        <h3>Skills Identified</h3>
+        <p class="stat-value" id="skillsCount">0</p>
+      </div>
+      <div class="stat-card">
+        <h3>Learning Progress</h3>
+        <p class="stat-value" id="learningProgress">0%</p>
+      </div>
+    </section>
 
-        <section class="welcome">
-            <h2>Welcome to Your Career Dashboard!</h2>
-            <p>Explore your skills, identify skill gaps and track your career progress.</p>
-        </section>
+    <section class="chart-grid">
+      <div class="chart-card">
+        <h2>Skill Proficiency</h2>
+        <canvas id="skillChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Skill Gap Analysis</h2>
+        <canvas id="gapChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Career Match Comparison</h2>
+        <canvas id="careerChart"></canvas>
+      </div>
+      <div class="chart-card">
+        <h2>Learning Progress</h2>
+        <canvas id="progressChart"></canvas>
+      </div>
+    </section>
 
-        <section class="stats-grid">
-            <div class="stat-card">
-                <h3>Career Match</h3>
-                <p class="stat-value" id="careerMatch">85%</p>
-            </div>
+    <section class="recommendations">
+      <h2>Recommended Career Path</h2>
+      <div id="careerRecommendation">Loading live career analytics...</div>
+    </section>
+  </main>
 
-            <div class="stat-card">
-                <h3>Skills Identified</h3>
-                <p class="stat-value" id="skillsCount">8</p>
-            </div>
+  <footer>
+    <p>Team FARMS | IGNITRON 2K26 · Data Visualization Module</p>
+  </footer>
 
-            <div class="stat-card">
-                <h3>Learning Progress</h3>
-                <p class="stat-value" id="learningProgress">65%</p>
-            </div>
-        </section>
-
-        <section class="chart-grid">
-            <div class="chart-card">
-                <h2>Skill Proficiency</h2>
-                <canvas id="skillChart"></canvas>
-            </div>
-
-            <div class="chart-card">
-                <h2>Skill Gap Analysis</h2>
-                <canvas id="gapChart"></canvas>
-            </div>
-
-            <div class="chart-card">
-                <h2>Career Match Comparison</h2>
-                <canvas id="careerChart"></canvas>
-            </div>
-
-            <div class="chart-card">
-                <h2>Learning Progress</h2>
-                <canvas id="progressChart"></canvas>
-            </div>
-        </section>
-
-        <section class="recommendations">
-            <h2>Recommended Career Path</h2>
-            <div id="careerRecommendation">
-                Loading career recommendations...
-            </div>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>Team FARMS | IGNITRON 2K26</p>
-    </footer>
-
-    <script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

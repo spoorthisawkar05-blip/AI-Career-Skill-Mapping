@@ -1,5 +1,6 @@
 /* Company Partner Dashboard (Scoped to Own Account & Opportunity Postings) */
 
+import { PathPilotAPI } from '../api.js';
 import { PREFERRED_DOMAINS } from '../data/questions.js';
 import { DEMO_PERSONAS } from '../data/skills.js';
 import { getSkillName } from '../engine.js';
@@ -139,7 +140,7 @@ export function renderCompanyDashboardView(container, navigate) {
 
     container.querySelector('[data-go="account"]')?.addEventListener('click', () => navigate('account'));
 
-    container.querySelector('#newPostingForm')?.addEventListener('submit', (e) => {
+    container.querySelector('#newPostingForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = container.querySelector('#postingError');
       const title = container.querySelector('#postTitle').value.trim();
@@ -156,19 +157,27 @@ export function renderCompanyDashboardView(container, navigate) {
       }
 
       err.textContent = '';
-      store.addCompanyPosting({
+      const payload = {
         title,
         domain: container.querySelector('#postDomain').value,
         workMode: container.querySelector('#postMode').value,
         requiredSkills
-      });
+      };
+      const apiRes = await PathPilotAPI.addCompanyPosting(payload);
+      if (apiRes?.posting) {
+        store.setState({ companyPostings: [apiRes.posting, ...(store.getState().companyPostings || [])] });
+      } else {
+        store.addCompanyPosting(payload);
+      }
       showToast('Role posting added (Pending Admin Review in demo).');
       render();
     });
 
     container.querySelectorAll('[data-delete-post]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        store.deleteCompanyPosting(btn.dataset.deletePost);
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.deletePost;
+        await PathPilotAPI.deleteCompanyPosting(id);
+        store.deleteCompanyPosting(id);
         showToast('Posting removed.');
         render();
       });

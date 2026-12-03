@@ -89,10 +89,10 @@ export function renderHeader(onNavigate) {
     <div class="demo-banner no-print">
       <div class="shell demo-banner-inner">
         <span>
-          <strong>PathPilot Demo Mode:</strong>
+          <strong>PathPilot Mode:</strong>
           ${getApiMode() === 'local-demo'
-            ? 'Client-side demo safeguard &amp; local browser persistence (ready for Member 2/3 backend integration).'
-            : 'Connected to Backend &amp; AI Engine API.'}
+            ? 'Local Demo Fallback (start Backend on port 5000 &amp; Python AI Engine on 5001 for live persistence).'
+            : 'Connected to Node.js Backend (5000) &amp; Python Flask AI Engine (5001).'}
         </span>
         <div class="row-wrap">
           ${role === 'student' ? `
@@ -157,6 +157,14 @@ export function renderHeader(onNavigate) {
       `}
     </div>
   `;
+
+  const footerMode = document.getElementById('footerModeText');
+  if (footerMode) {
+    footerMode.textContent =
+      getApiMode() === 'local-demo'
+        ? 'Team FARMS · IGNITRON 2K26 · Frontend Module (Local Demo Fallback Mode)'
+        : 'Team FARMS · IGNITRON 2K26 · Full-Stack Mode (Node.js Backend + Python AI Engine)';
+  }
 
   const menuBtn = header.querySelector('#mobileMenuBtn');
   const drawer = header.querySelector('#mobileDrawer');

@@ -394,7 +394,7 @@ export async function renderAccountView(container, navigate, triggerLogout) {
     bindAvatarEvents('company_avatar', (meta) => store.updateCompanyAccount({ logoMeta: meta }));
     bindCommonEvents();
 
-    container.querySelector('#companyAccountForm')?.addEventListener('submit', (e) => {
+    container.querySelector('#companyAccountForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = container.querySelector('#accountError');
       const companyName = container.querySelector('#compName').value.trim();
@@ -424,7 +424,7 @@ export async function renderAccountView(container, navigate, triggerLogout) {
         return;
       }
 
-      store.updateCompanyAccount({
+      const payload = {
         companyName,
         contactName,
         workEmail,
@@ -432,7 +432,9 @@ export async function renderAccountView(container, navigate, triggerLogout) {
         industry: container.querySelector('#compIndustry').value.trim(),
         websiteUrl,
         description: container.querySelector('#compDesc').value.trim()
-      });
+      };
+      store.updateCompanyAccount(payload);
+      await PathPilotAPI.saveMyAccount(payload);
       isEditing = false;
       showToast('Company account updated!');
       render();
@@ -515,7 +517,7 @@ export async function renderAccountView(container, navigate, triggerLogout) {
 
     bindCommonEvents();
 
-    container.querySelector('#adminAccountForm')?.addEventListener('submit', (e) => {
+    container.querySelector('#adminAccountForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const err = container.querySelector('#accountError');
       const displayName = container.querySelector('#admName').value.trim();
@@ -530,12 +532,14 @@ export async function renderAccountView(container, navigate, triggerLogout) {
         return;
       }
 
-      store.updateAdminAccount({
+      const payload = {
         displayName,
         workEmail,
         department: container.querySelector('#admDept').value.trim(),
         notes: container.querySelector('#admNotes').value.trim()
-      });
+      };
+      store.updateAdminAccount(payload);
+      await PathPilotAPI.saveMyAccount(payload);
       isEditing = false;
       showToast('Administrator account updated.');
       render();

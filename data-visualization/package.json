@@ -1,4 +1,11 @@
 {
+  "name": "data-visualization",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.js",
+    "verify:mongodb": "node verify-mongodb.js",
+    "seed": "node seed-mongodb.js"
+  },
   "dependencies": {
     "express": "^5.3.0",
     "mongodb": "^7.9.1"
