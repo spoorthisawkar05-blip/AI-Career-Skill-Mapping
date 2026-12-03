@@ -34,7 +34,7 @@ const addCompanyPosting = async (req, res) => {
     });
     return res.status(201).json({ success: true, posting: post });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to create posting.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to create posting." });
   }
 };
 
@@ -49,7 +49,7 @@ const removeCompanyPosting = async (req, res) => {
     }
     return res.status(200).json({ success: true, message: "Posting removed." });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to remove posting.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to remove posting." });
   }
 };
 
@@ -105,7 +105,7 @@ const addAdminSkill = async (req, res) => {
     if (error.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ success: false, message: "Skill already exists." });
     }
-    return res.status(500).json({ success: false, message: "Failed to add skill.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to add skill." });
   }
 };
 
@@ -114,7 +114,7 @@ const removeAdminSkill = async (req, res) => {
     await storage.removePlatformSkill(req.params.id);
     return res.status(200).json({ success: true, message: "Skill removed." });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to remove skill.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to remove skill." });
   }
 };
 
@@ -127,7 +127,7 @@ const setCareerOutlookOverride = async (req, res) => {
     const careerOverrides = await storage.setCareerOverride(req.params.careerId, outlookLabel);
     return res.status(200).json({ success: true, careerOverrides });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to update career override.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to update career override." });
   }
 };
 

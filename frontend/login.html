@@ -190,7 +190,7 @@
       <p class="login-status" id="message" role="status" aria-live="polite"></p>
 
       <div class="demo-note" id="backendModeNote">
-        Authenticates against the Node.js/Express Backend (<code>http://127.0.0.1:5000/api/auth</code>) with signed session tokens and server-side role checks.
+        Authenticates against the Node.js/Express Backend (<code>http://127.0.0.1:5000/api/auth</code>) backed by MongoDB with signed session tokens and server-side role checks.
       </div>
 
       <div class="row-between" style="margin-top:16px;font-size:.83rem">
@@ -204,7 +204,7 @@
     (function () {
       const API_BASE = window.PATHPILOT_API_URL || 'http://127.0.0.1:5000/api';
       const roleDashboards = {
-        student: './index.html#recommendations',
+        student: './index.html#dashboard',
         company: './index.html#company-dashboard',
         admin: './index.html#admin-dashboard'
       };

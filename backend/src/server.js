@@ -8,11 +8,11 @@ const PORT = process.env.PORT || 5000;
 async function startServer() {
   try {
     const status = await storage.initStorage();
-    if (status.mysqlConnected) {
-      console.log("MySQL database connected successfully! Storage mode: mysql");
+    if (status.mongodbConnected) {
+      console.log("MongoDB database connected successfully! Storage mode: mongodb");
     } else {
       console.warn(
-        `MySQL unavailable (${status.mysqlError}). Using explicit file-backed dev persistence (storageMode: ${status.storageMode}).`
+        `MongoDB unavailable (${status.mongoError}). Database writes will return 503 until MongoDB is running.`
       );
     }
 

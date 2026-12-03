@@ -16,11 +16,11 @@ export function renderLandingView(container, navigate) {
     `
     : role === 'student'
       ? `
-        <button type="button" class="btn btn-primary" data-go="assessment">
-          ${state.assessmentCompleted ? 'Retake or Update Assessment →' : 'Start Career Assessment →'}
+        <button type="button" class="btn btn-primary" data-go="dashboard">Open Student Dashboard →</button>
+        <button type="button" class="btn btn-light" data-go="assessment">
+          ${state.assessmentCompleted ? 'Update Assessment' : 'Start Assessment'}
         </button>
         <button type="button" class="btn btn-light" data-go="account">My Account</button>
-        <button type="button" class="btn btn-light" data-go="resume">My Resume</button>
         <button type="button" class="btn btn-mint" id="heroDemoBtn">✦ Load Demo Student</button>
       `
       : role === 'company'
@@ -195,7 +195,7 @@ export function renderLandingView(container, navigate) {
         <p>Sign in with your demo role to access personalized assessments, skill-gap radars, account management, and resume tools.</p>
         <div class="row-wrap" style="justify-content:center">
           ${role
-            ? `<button type="button" class="btn btn-light" data-go="${role === 'company' ? 'company-dashboard' : role === 'admin' ? 'admin-dashboard' : 'assessment'}">Open Your Workspace →</button>`
+            ? `<button type="button" class="btn btn-light" data-go="${role === 'company' ? 'company-dashboard' : role === 'admin' ? 'admin-dashboard' : 'dashboard'}">Open Your Workspace →</button>`
             : `<a class="btn btn-light" href="./login.html">Login to PathPilot →</a>`}
           <a class="btn btn-ghost" href="./prototype-demo.html" style="color:#fff;border-color:rgba(255,255,255,.3)">View Original v1 Prototype</a>
         </div>
@@ -228,6 +228,6 @@ export function renderLandingView(container, navigate) {
   container.querySelector('#heroDemoBtn')?.addEventListener('click', () => {
     const persona = store.loadDemoPersona(DEMO_PERSONAS[0].id);
     showToast(`Loaded demo student: ${persona.profile.fullName}`);
-    navigate('recommendations');
+    navigate('dashboard');
   });
 }

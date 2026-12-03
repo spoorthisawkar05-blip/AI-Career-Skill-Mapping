@@ -28,11 +28,12 @@ const saveMyAssessment = async (req, res) => {
     const saved = await storage.saveAssessment(req.user.id, payload);
     return res.status(200).json({
       success: true,
+      persisted: true,
       message: "Assessment saved successfully.",
       assessment: saved
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to save assessment.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to save assessment." });
   }
 };
 

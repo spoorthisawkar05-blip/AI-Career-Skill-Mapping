@@ -394,6 +394,51 @@
   border-bottom: 0;
 }
 
+/* LAKSHYA-Inspired Student Dashboard */
+.portal-alert-warn {
+  border-color: var(--amber-ink);
+  background: var(--amber-bg);
+}
+
+.portal-hero-card {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--brand-soft) 100%);
+}
+
+.portal-target-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  min-width: 240px;
+}
+
+.portal-main-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.portal-action-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.portal-action-item:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
 /* Account Avatar & Resume Sheet */
 .account-avatar-row {
   display: flex;
@@ -438,7 +483,8 @@
 
 @media (max-width: 960px) {
   .hero,
-  .assessment-shell {
+  .assessment-shell,
+  .portal-main-grid {
     grid-template-columns: 1fr;
   }
   .assessment-sidebar {

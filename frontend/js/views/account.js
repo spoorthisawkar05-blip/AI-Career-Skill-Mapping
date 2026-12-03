@@ -105,6 +105,7 @@ export async function renderAccountView(container, navigate, triggerLogout) {
             <p class="muted" style="margin:6px 0 0">Manage your personal details, academic background, and profile links.</p>
           </div>
           <div class="row-wrap">
+            <button type="button" class="btn btn-light btn-sm" data-go="onboarding">Onboarding Wizard</button>
             <button type="button" class="btn btn-light btn-sm" data-go="resume">My Resume →</button>
             ${!isEditing
               ? `<button type="button" class="btn btn-primary btn-sm" id="enterEditBtn">Edit Profile</button>`
@@ -130,10 +131,13 @@ export async function renderAccountView(container, navigate, triggerLogout) {
               ${infoRow('Institution', p.institution)}
               ${infoRow('Education Level', p.education)}
               ${infoRow('Field of Study', p.fieldStudy)}
-              ${infoRow('Year / Semester', p.yearTerm)}
+              ${infoRow('Graduation Year / Term', p.graduationYear || p.yearTerm)}
+              ${infoRow('Experience Level', p.experienceLevel)}
               ${infoRow('Preferred Career Domain', p.preferredDomain)}
               ${infoRow('Weekly Learning Time', `${p.weeklyHours || 6} hours/week`)}
               ${infoRow('Preferred Learning Style', p.learningStyle)}
+              ${infoRow('Learning Goal', p.learningGoal)}
+              ${infoRow('Placement Priorities', Array.isArray(p.placementPriorities) ? p.placementPriorities.join(', ') : '')}
               ${infoRow('GitHub URL', p.githubUrl, true)}
               ${infoRow('LinkedIn URL', p.linkedinUrl, true)}
             </div>
@@ -292,10 +296,15 @@ export async function renderAccountView(container, navigate, triggerLogout) {
         bio: container.querySelector('#accBio').value.trim()
       };
 
+      const saveRes = await PathPilotAPI.saveStudentProfile(updated);
+      if (!saveRes?.persisted) {
+        err.textContent = saveRes?.message || 'MongoDB unavailable — profile could not be saved to the database.';
+        showToast('MongoDB offline — profile not saved to database.');
+        return;
+      }
       store.updateProfile(updated);
-      await PathPilotAPI.saveStudentProfile(updated);
       isEditing = false;
-      showToast('Student account saved!');
+      showToast('Student account saved to MongoDB!');
       render();
     });
   }

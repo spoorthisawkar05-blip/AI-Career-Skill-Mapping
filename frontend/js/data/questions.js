@@ -1,11 +1,37 @@
 /* Questionnaire Definitions & Form Options */
 
 export const EDUCATION_LEVELS = [
-  'High School',
+  'B.Tech / B.E.',
+  'BCA / B.Sc',
+  'MCA / M.Tech',
   'Diploma',
   'Undergraduate',
   'Postgraduate',
   'Bootcamp / Self-Taught'
+];
+
+export const GRADUATION_YEARS = [
+  '2025',
+  '2026',
+  '2027',
+  '2028',
+  '2029',
+  '2030'
+];
+
+export const EXPERIENCE_LEVELS = [
+  'Beginner (Learning Foundations)',
+  'Intermediate (Built Academic Projects)',
+  'Project-Ready (Internship / Hackathon Experience)'
+];
+
+export const PLACEMENT_PRIORITIES = [
+  'Campus Placements (LAKSHYA)',
+  'Summer Internship',
+  'DSA & Coding Rounds',
+  'System Design & Projects',
+  'Resume & Portfolio Polish',
+  'Mock HR & Technical Interviews'
 ];
 
 export const STUDY_FIELDS = [

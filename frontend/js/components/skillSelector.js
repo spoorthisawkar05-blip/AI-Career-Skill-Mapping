@@ -11,10 +11,18 @@ export function mountSkillSelector(container, options = {}) {
   let query = '';
   const customInputId = `customSkill_${options.idSuffix || 'main'}`;
   const searchInputId = `skillSearch_${options.idSuffix || 'main'}`;
+  const readSkills = () => (options.getSkills ? options.getSkills() : store.getState().skills || {});
+  const writeSkill = (id, level) => {
+    if (options.setSkill) {
+      options.setSkill(id, level);
+    } else {
+      store.setSkillLevel(id, level);
+    }
+  };
 
   function render() {
     const state = store.getState();
-    const selected = state.skills || {};
+    const selected = readSkills();
     const selectedEntries = Object.entries(selected);
 
     const allSkills = [...SKILL_CATALOG, ...(state.adminSkills || [])];
@@ -112,8 +120,8 @@ export function mountSkillSelector(container, options = {}) {
     container.querySelectorAll('[data-skill-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.skillToggle;
-        const curr = store.getState().skills[id];
-        store.setSkillLevel(id, curr !== undefined ? null : 55);
+        const curr = readSkills()[id];
+        writeSkill(id, curr !== undefined ? null : 55);
         render();
         options.onChange?.();
       });
@@ -121,7 +129,7 @@ export function mountSkillSelector(container, options = {}) {
 
     container.querySelectorAll('[data-remove-skill]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        store.setSkillLevel(btn.dataset.removeSkill, null);
+        writeSkill(btn.dataset.removeSkill, null);
         render();
         options.onChange?.();
       });
@@ -131,7 +139,7 @@ export function mountSkillSelector(container, options = {}) {
       slider.addEventListener('input', (e) => {
         const id = slider.dataset.skillRange;
         const val = Number(e.target.value);
-        store.setSkillLevel(id, val);
+        writeSkill(id, val);
         const card = slider.closest('.skill-prof-card');
         if (card) {
           card.querySelector('.pill').textContent = proficiencyLabel(val);
@@ -147,7 +155,7 @@ export function mountSkillSelector(container, options = {}) {
       if (!raw) return;
       const id = raw.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       if (!id) return;
-      store.setSkillLevel(id, 50);
+      writeSkill(id, 50);
       showToast(`Added custom skill "${raw}"`);
       render();
       options.onChange?.();

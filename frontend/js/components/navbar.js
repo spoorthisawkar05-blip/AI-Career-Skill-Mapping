@@ -12,13 +12,15 @@ export const ROLE_NAV_ITEMS = {
   ],
   student: [
     { id: 'landing', label: 'Home' },
-    { id: 'account', label: 'My Account' },
-    { id: 'resume', label: 'My Resume' },
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'onboarding', label: 'Onboarding' },
     { id: 'assessment', label: 'Assessment' },
     { id: 'recommendations', label: 'Careers' },
-    { id: 'compare', label: 'Compare' },
     { id: 'skill-gap', label: 'Skill Gap' },
     { id: 'roadmap', label: 'Roadmap' },
+    { id: 'interview-prep', label: 'Prep' },
+    { id: 'resume', label: 'Resume' },
+    { id: 'account', label: 'Account' },
     { id: 'progress', label: 'Progress' }
   ],
   company: [
@@ -207,7 +209,7 @@ export function renderHeader(onNavigate) {
     const persona = store.loadDemoPersona(id);
     showToast(`Loaded ${persona.profile.fullName} (${persona.badge})`);
     if (store.getState().activeView === 'landing') {
-      onNavigate('recommendations');
+      onNavigate('dashboard');
     } else {
       onNavigate(store.getState().activeView, true, true);
     }

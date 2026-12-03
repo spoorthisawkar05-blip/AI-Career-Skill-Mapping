@@ -11,9 +11,11 @@ function isValidPhone(value) {
 
 const getMyAccount = async (req, res) => {
   try {
+    const dbConnected = storage.getStorageStatus().mongodbConnected;
     const account = await storage.getAccountForUser(req.user);
     return res.status(200).json({
       success: true,
+      dbConnected,
       role: req.user.role,
       account: account || {}
     });
@@ -36,6 +38,15 @@ const updateMyAccount = async (req, res) => {
       }
       if (payload.phone && !isValidPhone(payload.phone)) {
         return res.status(400).json({ success: false, message: "Phone number must contain 7 to 15 digits." });
+      }
+      if (payload.graduationYear) {
+        const yr = Number(payload.graduationYear);
+        if (!Number.isInteger(yr) || yr < 2020 || yr > 2035) {
+          return res.status(400).json({ success: false, message: "Graduation year must be between 2020 and 2035." });
+        }
+      }
+      if (payload.placementPriorities !== undefined && !Array.isArray(payload.placementPriorities)) {
+        return res.status(400).json({ success: false, message: "Placement priorities must be an array." });
       }
       if (payload.githubUrl && !URL_RE.test(String(payload.githubUrl).trim())) {
         return res.status(400).json({ success: false, message: "GitHub URL must start with http:// or https://." });
@@ -71,12 +82,13 @@ const updateMyAccount = async (req, res) => {
     const updated = await storage.saveAccountForUser(req.user, payload);
     return res.status(200).json({
       success: true,
+      persisted: true,
       message: "Account updated successfully.",
       role,
       account: updated
     });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to save account.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to save account." });
   }
 };
 

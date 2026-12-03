@@ -1,49 +1,87 @@
-const mysql = require("mysql2/promise");
+const { MongoClient } = require("mongodb");
 
-const dbConfig = {
-  host: process.env.DB_HOST || "127.0.0.1",
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "ai_career_mapping",
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  connectTimeout: 4000
-};
+const MONGO_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
+const MONGO_DB = process.env.MONGODB_DB || "CareerSkillMapping";
 
-const pool = mysql.createPool(dbConfig);
+let client = null;
+let dbInstance = null;
+let mongoConnected = false;
+let mongoLastError = null;
 
-async function testConnection() {
-  const connection = await pool.getConnection();
+async function connectMongo() {
   try {
-    await connection.ping();
-    return true;
-  } finally {
-    connection.release();
-  }
-}
-
-async function verifyMysqlStatus() {
-  try {
-    await testConnection();
-    return {
-      configured: Boolean(process.env.DB_PASSWORD || process.env.DB_HOST),
-      connected: true,
-      host: dbConfig.host,
-      port: dbConfig.port,
-      database: dbConfig.database
-    };
+    client = new MongoClient(MONGO_URI, { serverSelectionTimeoutMS: 2500 });
+    await client.connect();
+    const db = client.db(MONGO_DB);
+    await db.command({ ping: 1 });
+    dbInstance = db;
+    mongoConnected = true;
+    mongoLastError = null;
+    return { connected: true, db, uri: MONGO_URI, database: MONGO_DB };
   } catch (error) {
-    return {
-      configured: Boolean(process.env.DB_PASSWORD),
-      connected: false,
-      host: dbConfig.host,
-      port: dbConfig.port,
-      database: dbConfig.database,
-      error: error.code || error.message
-    };
+    mongoConnected = false;
+    mongoLastError = error.message;
+    dbInstance = null;
+    if (client) {
+      await client.close().catch(() => {});
+      client = null;
+    }
+    return { connected: false, db: null, uri: MONGO_URI, database: MONGO_DB, error: mongoLastError };
   }
 }
 
-module.exports = { pool, testConnection, verifyMysqlStatus };
+async function verifyMongoStatus() {
+  if (mongoConnected && dbInstance) {
+    try {
+      await dbInstance.command({ ping: 1 });
+      return {
+        configured: Boolean(process.env.MONGODB_URI || MONGO_URI),
+        connected: true,
+        uri: MONGO_URI,
+        database: MONGO_DB
+      };
+    } catch (error) {
+      mongoConnected = false;
+      mongoLastError = error.message;
+      dbInstance = null;
+    }
+  }
+  const probe = await connectMongo();
+  return {
+    configured: Boolean(process.env.MONGODB_URI || MONGO_URI),
+    connected: probe.connected,
+    uri: MONGO_URI,
+    database: MONGO_DB,
+    ...(probe.error ? { error: probe.error } : {})
+  };
+}
+
+function getDb() {
+  return mongoConnected ? dbInstance : null;
+}
+
+function isMongoConnected() {
+  return mongoConnected;
+}
+
+function getMongoError() {
+  return mongoLastError;
+}
+
+async function closeMongo() {
+  if (client) {
+    await client.close().catch(() => {});
+    client = null;
+  }
+  dbInstance = null;
+  mongoConnected = false;
+}
+
+module.exports = {
+  connectMongo,
+  verifyMongoStatus,
+  getDb,
+  isMongoConnected,
+  getMongoError,
+  closeMongo
+};

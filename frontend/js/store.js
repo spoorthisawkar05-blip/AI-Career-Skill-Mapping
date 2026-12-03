@@ -69,6 +69,11 @@ export function createInitialState() {
       education: '',
       fieldStudy: '',
       yearTerm: '',
+      graduationYear: '',
+      experienceLevel: '',
+      learningGoal: '',
+      placementPriorities: [],
+      onboardingCompleted: false,
       preferredDomain: 'Still Exploring',
       weeklyHours: 6,
       learningStyle: 'Project-first (build & learn)',
@@ -77,6 +82,7 @@ export function createInitialState() {
       bio: '',
       avatarMeta: null
     },
+    unsavedDemoMode: false,
     companyAccount: {
       companyName: 'NovaTech Labs (Demo Partner)',
       contactName: 'Kavya Mehta',
@@ -135,6 +141,13 @@ export function createInitialState() {
     compareCareerIds: ['fullstack-dev', 'ai-app-engineer', 'data-scientist'],
     completedMilestones: [],
     studyLogs: [],
+    applications: [],
+    interviewPrep: {
+      completedTopics: [],
+      confidenceRating: 3,
+      mockNotes: '',
+      lastPracticedAt: null
+    },
     lastUpdated: new Date().toISOString()
   };
 }
@@ -431,6 +444,7 @@ class Store {
     this.state = {
       ...this.state,
       ...patch,
+      unsavedDemoMode: false,
       profile: patch.profile ? { ...this.state.profile, ...patch.profile } : this.state.profile,
       companyAccount: patch.companyAccount
         ? { ...this.state.companyAccount, ...patch.companyAccount }
@@ -440,6 +454,19 @@ class Store {
         : this.state.adminAccount
     };
     this.save();
+  }
+
+  // Updates in-memory state ONLY for clearly labeled Unsaved Demo Mode (never writes localStorage)
+  setUnsavedDemoPreview(patch) {
+    this.state = {
+      ...this.state,
+      ...patch,
+      unsavedDemoMode: true,
+      profile: patch.profile ? { ...this.state.profile, ...patch.profile } : this.state.profile
+    };
+    for (const listener of this.listeners) {
+      listener(this.state);
+    }
   }
 }
 

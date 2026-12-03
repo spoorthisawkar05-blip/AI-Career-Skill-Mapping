@@ -9,17 +9,22 @@ import { renderAdminDashboardView } from './views/adminDashboard.js';
 import { renderAssessmentView } from './views/assessment.js';
 import { renderCompanyDashboardView } from './views/companyDashboard.js';
 import { renderCompareView } from './views/compare.js';
+import { renderInterviewPrepView } from './views/interviewPrep.js';
 import { renderLandingView } from './views/landing.js';
+import { renderOnboardingView } from './views/onboarding.js';
 import { renderProfileView } from './views/profile.js';
 import { renderProgressView } from './views/progress.js';
 import { renderRecommendationsView } from './views/recommendations.js';
 import { renderResumeView } from './views/resume.js';
 import { renderRoadmapView } from './views/roadmap.js';
 import { renderSkillGapView } from './views/skillGap.js';
+import { renderStudentDashboardView } from './views/studentDashboard.js';
 
 const ROLE_ALLOWED_VIEWS = {
   student: new Set([
     'landing',
+    'dashboard',
+    'onboarding',
     'account',
     'resume',
     'profile',
@@ -28,6 +33,7 @@ const ROLE_ALLOWED_VIEWS = {
     'compare',
     'skill-gap',
     'roadmap',
+    'interview-prep',
     'progress'
   ]),
   company: new Set([
@@ -44,13 +50,15 @@ const ROLE_ALLOWED_VIEWS = {
 };
 
 const DEFAULT_VIEW_BY_ROLE = {
-  student: 'recommendations',
+  student: 'dashboard',
   company: 'company-dashboard',
   admin: 'admin-dashboard'
 };
 
 const VIEW_RENDERERS = {
   landing: renderLandingView,
+  dashboard: renderStudentDashboardView,
+  onboarding: renderOnboardingView,
   account: (main, nav) => renderAccountView(main, nav, requestLogout),
   resume: renderResumeView,
   profile: renderProfileView,
@@ -59,6 +67,7 @@ const VIEW_RENDERERS = {
   compare: renderCompareView,
   'skill-gap': renderSkillGapView,
   roadmap: renderRoadmapView,
+  'interview-prep': renderInterviewPrepView,
   progress: renderProgressView,
   'company-dashboard': renderCompanyDashboardView,
   'admin-dashboard': renderAdminDashboardView
@@ -159,7 +168,7 @@ function stripLegacyQueryParams() {
   }
 }
 
-async function hydrateAuthenticatedSession(role) {
+async function hydrateAuthenticatedSession(role, targetView) {
   const token = getAuthToken();
   if (!role || !token) return;
 
@@ -174,7 +183,10 @@ async function hydrateAuthenticatedSession(role) {
   if (currentUid && store.getState().lastUserId && store.getState().lastUserId !== currentUid) {
     store.resetAll();
   }
-  const patch = currentUid ? { lastUserId: currentUid } : {};
+  const patch = {
+    ...(currentUid ? { lastUserId: currentUid } : {}),
+    ...(targetView ? { activeView: targetView } : {})
+  };
 
   const [accRes, taxRes] = await Promise.all([
     PathPilotAPI.getMyAccount(),
@@ -192,9 +204,11 @@ async function hydrateAuthenticatedSession(role) {
   }
 
   if (role === 'student') {
-    const [assessRes, progRes] = await Promise.all([
+    const [assessRes, progRes, appsRes, prepRes] = await Promise.all([
       PathPilotAPI.getMyAssessment(),
-      PathPilotAPI.getProgress()
+      PathPilotAPI.getProgress(),
+      PathPilotAPI.getApplications(),
+      PathPilotAPI.getInterviewPrep()
     ]);
     if (assessRes?.success && assessRes.assessment) {
       const a = assessRes.assessment;
@@ -208,6 +222,12 @@ async function hydrateAuthenticatedSession(role) {
       patch.compareCareerIds = progRes.progress.compareCareerIds || store.getState().compareCareerIds;
       patch.completedMilestones = progRes.progress.completedMilestones || [];
       patch.studyLogs = progRes.progress.studyLogs || [];
+    }
+    if (appsRes?.success && appsRes.dbConnected) {
+      patch.applications = appsRes.applications || [];
+    }
+    if (prepRes?.success && prepRes.dbConnected && prepRes.prep) {
+      patch.interviewPrep = prepRes.prep;
     }
   } else if (role === 'company') {
     const postRes = await PathPilotAPI.getCompanyPostings();
@@ -244,7 +264,7 @@ async function init() {
 
   store.state = { ...store.state, activeView: initialView };
 
-  const hydrated = await hydrateAuthenticatedSession(check.role);
+  const hydrated = await hydrateAuthenticatedSession(check.role, initialView);
   if (hydrated === false) return;
 
   store.subscribe((state) => {

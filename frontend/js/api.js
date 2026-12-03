@@ -97,11 +97,14 @@ export const PathPilotAPI = {
         method: 'PUT',
         body: JSON.stringify(payload)
       });
-      return { mode: 'backend-api', data: data.account };
+      return { mode: 'backend-api', persisted: true, dbConnected: true, data: data.account };
     } catch (err) {
       if (err.status && err.status >= 400 && err.status < 500) throw err;
+      if (err.status === 503) {
+        return { mode: 'backend-api', persisted: false, dbConnected: false, message: err.message, data: payload };
+      }
       lastObservedMode = 'local-demo';
-      return { mode: 'local-demo', data: payload };
+      return { mode: 'local-demo', persisted: false, dbConnected: false, data: payload };
     }
   },
 
@@ -123,8 +126,14 @@ export const PathPilotAPI = {
         method: 'POST',
         body: JSON.stringify(payload)
       });
-    } catch {
-      return { success: false, mode: 'local-demo' };
+    } catch (err) {
+      return {
+        success: false,
+        persisted: false,
+        dbConnected: false,
+        status: err.status || 0,
+        message: err.message || 'Unable to save assessment.'
+      };
     }
   },
 
@@ -233,8 +242,14 @@ export const PathPilotAPI = {
         method: 'PUT',
         body: JSON.stringify(payload)
       });
-    } catch {
-      return null;
+    } catch (err) {
+      return {
+        success: false,
+        persisted: false,
+        dbConnected: false,
+        status: err.status || 0,
+        message: err.message || 'Unable to persist target career.'
+      };
     }
   },
 
@@ -320,5 +335,56 @@ export const PathPilotAPI = {
     } catch {
       return null;
     }
+  },
+
+  async getStudentDashboard() {
+    try {
+      return await requestJson('/student-dashboard');
+    } catch {
+      return null;
+    }
+  },
+
+  async getApplications() {
+    try {
+      return await requestJson('/applications');
+    } catch {
+      return null;
+    }
+  },
+
+  async createApplication(payload) {
+    return requestJson('/applications', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  },
+
+  async updateApplication(id, patch) {
+    return requestJson(`/applications/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch)
+    });
+  },
+
+  async deleteApplication(id) {
+    return requestJson(`/applications/${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    });
+  },
+
+  async getInterviewPrep() {
+    try {
+      return await requestJson('/interview-prep');
+    } catch {
+      return null;
+    }
+  },
+
+  async saveInterviewPrep(payload) {
+    return requestJson('/interview-prep', {
+      method: 'PUT',
+      body: JSON.stringify(payload)
+    });
   }
 };

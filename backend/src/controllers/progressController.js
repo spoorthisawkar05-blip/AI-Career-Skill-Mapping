@@ -42,9 +42,9 @@ const updateMilestones = async (req, res) => {
     }
 
     const progress = await storage.saveProgressState(req.user.id, { completedMilestones: nextCompleted });
-    return res.status(200).json({ success: true, progress });
+    return res.status(200).json({ success: true, persisted: true, progress });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to update milestones.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to update milestones." });
   }
 };
 
@@ -80,9 +80,9 @@ const addStudyLog = async (req, res) => {
     const progress = await storage.saveProgressState(req.user.id, {
       studyLogs: [log, ...(current.studyLogs || [])]
     });
-    return res.status(201).json({ success: true, log, progress });
+    return res.status(201).json({ success: true, persisted: true, log, progress });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to add study log.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to add study log." });
   }
 };
 
@@ -93,9 +93,9 @@ const updateTargetCareer = async (req, res) => {
     if (targetCareerId) patch.targetCareerId = targetCareerId;
     if (Array.isArray(compareCareerIds)) patch.compareCareerIds = compareCareerIds;
     const progress = await storage.saveProgressState(req.user.id, patch);
-    return res.status(200).json({ success: true, progress });
+    return res.status(200).json({ success: true, persisted: true, progress });
   } catch (error) {
-    return res.status(500).json({ success: false, message: "Failed to update target career.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, persisted: false, message: error.message || "Failed to update target career." });
   }
 };
 

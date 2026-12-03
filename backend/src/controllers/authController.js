@@ -41,7 +41,7 @@ const register = async (req, res) => {
     if (error.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ success: false, message: "An account with this email already exists." });
     }
-    return res.status(500).json({ success: false, message: "Registration failed.", error: error.message });
+    return res.status(error.statusCode || 500).json({ success: false, message: error.message || "Registration failed." });
   }
 };
 

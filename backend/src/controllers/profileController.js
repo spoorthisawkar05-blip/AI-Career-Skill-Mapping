@@ -31,10 +31,9 @@ const createProfile = async (req, res) => {
       });
     }
 
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: "Failed to create profile",
-      error: error.message
+      message: error.message || "Failed to create profile"
     });
   }
 };
@@ -47,10 +46,9 @@ const getProfiles = async (_req, res) => {
       profiles
     });
   } catch (error) {
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
-      message: "Failed to retrieve profiles",
-      error: error.message
+      message: error.message || "Failed to retrieve profiles"
     });
   }
 };
