@@ -1,5 +1,5 @@
 
-const { pool } = require("../config/db");
+const Profile = require("../models/profileModel");
 
 // Create a new profile
 const createProfile = async (req, res) => {
@@ -13,28 +13,21 @@ const createProfile = async (req, res) => {
       });
     }
 
-    const [result] = await pool.execute(
-      `INSERT INTO profiles
-       (full_name, email, education, interests)
-       VALUES (?, ?, ?, ?)`,
-      [
-        full_name,
-        email,
-        education || null,
-        interests || null
-      ]
-    );
+    const profile = await Profile.create({
+      full_name,
+      email,
+      education,
+      interests
+    });
 
     return res.status(201).json({
       success: true,
       message: "Profile created successfully",
-      profileId: result.insertId
+      profile
     });
 
   } catch (error) {
-    console.error("Profile creation error:", error);
-
-    if (error.code === "ER_DUP_ENTRY") {
+    if (error.code === 11000) {
       return res.status(409).json({
         success: false,
         message: "Email already exists"
@@ -52,14 +45,7 @@ const createProfile = async (req, res) => {
 // Get all profiles
 const getProfiles = async (req, res) => {
   try {
-    console.log("GET /api/profiles request received");
-    console.log("Running MySQL query...");
-
-    const [profiles] = await pool.execute(
-      "SELECT * FROM profiles ORDER BY id DESC"
-    );
-
-    console.log("Query completed:", profiles.length, "profiles found");
+    const profiles = await Profile.find().sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
@@ -67,8 +53,6 @@ const getProfiles = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Profile retrieval error:", error);
-
     return res.status(500).json({
       success: false,
       message: "Failed to retrieve profiles",
