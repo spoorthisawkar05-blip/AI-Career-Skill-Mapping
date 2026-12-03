@@ -1,0 +1,59 @@
+
+{
+  "student": {
+    "name": "Alex",
+    "careerMatch": 85,
+    "learningProgress": 65
+  },
+  "skills": [
+    {
+      "name": "Python",
+      "proficiency": 85,
+      "required": 90
+    },
+    {
+      "name": "SQL",
+      "proficiency": 70,
+      "required": 85
+    },
+    {
+      "name": "Machine Learning",
+      "proficiency": 60,
+      "required": 90
+    },
+    {
+      "name": "Data Visualization",
+      "proficiency": 80,
+      "required": 85
+    },
+    {
+      "name": "Communication",
+      "proficiency": 75,
+      "required": 80
+    }
+  ],
+  "careers": [
+    {
+      "name": "Data Scientist",
+      "match": 85
+    },
+    {
+      "name": "Data Analyst",
+      "match": 92
+    },
+    {
+      "name": "ML Engineer",
+      "match": 76
+    },
+    {
+      "name": "Business Analyst",
+      "match": 82
+    }
+  ],
+  "learning": {
+    "completed": 65,
+    "remaining": 35
+  },
+  "recommendation": "Data Analyst",
+  "recommendationMessage": "Your SQL and Data Visualization skills are strong. Improve Machine Learning and Python to strengthen your Data Scientist career readiness."
+}
