@@ -6,7 +6,7 @@ import { openModal } from '../components/modal.js';
 import { mountSkillSelector } from '../components/skillSelector.js';
 import { DEMO_PERSONAS } from '../data/skills.js';
 import { hasAssessmentInput } from '../engine.js';
-import { store } from '../store.js';
+import { getSessionRole, store } from '../store.js';
 import { esc, showToast } from '../utils.js';
 
 export async function renderRecommendationsView(container, navigate) {
@@ -14,6 +14,8 @@ export async function renderRecommendationsView(container, navigate) {
   let tierFilter = 'All';
 
   async function render() {
+    const role = getSessionRole();
+    const isAdminPreview = role === 'admin';
     const state = store.getState();
     const { mode, recommendations } = await PathPilotAPI.fetchRecommendations(state);
     const hasInput = hasAssessmentInput(state);
@@ -30,22 +32,30 @@ export async function renderRecommendationsView(container, navigate) {
         <div class="view-header">
           <div>
             <span class="eyebrow">
-              ${mode === 'remote-api' ? '✦ AI ENGINE RECOMMENDATIONS' : '✦ LOCAL DEMO SCORING ENGINE'}
+              ${isAdminPreview
+                ? '✦ ADMIN CATALOG PREVIEW'
+                : mode === 'remote-api'
+                  ? '✦ AI ENGINE RECOMMENDATIONS'
+                  : '✦ LOCAL DEMO SCORING ENGINE'}
             </span>
-            <h1>Career Recommendations for ${esc(state.profile.fullName || 'Student Explorer')}</h1>
+            <h1>${isAdminPreview ? 'Career Catalog Preview' : `Career Recommendations for ${esc(state.profile.fullName || 'Student Explorer')}`}</h1>
             <p class="muted" style="margin:6px 0 0">
-              ${mode === 'local-demo'
-                ? 'Ranked using transparent local demo logic (50% Skills · 28% Interests · 18% Work Style · 4% Field Context) until Member 3\'s AI engine is connected.'
-                : 'Powered by Team FARMS AI Engine.'}
+              ${isAdminPreview
+                ? 'Previewing platform career tracks and current Admin-configured demo demand tiers.'
+                : mode === 'local-demo'
+                  ? 'Ranked using transparent local demo logic (50% Skills · 28% Interests · 18% Work Style · 4% Field Context) until Member 3\'s AI engine is connected.'
+                  : 'Powered by Team FARMS AI Engine.'}
             </p>
           </div>
           <div class="row-wrap">
-            <button type="button" class="btn btn-light btn-sm" id="editSkillsModalBtn">Tune My Skills</button>
-            <button type="button" class="btn btn-primary btn-sm" data-go="compare">Compare Selected (${state.compareCareerIds.length})</button>
+            ${isAdminPreview
+              ? `<button type="button" class="btn btn-primary btn-sm" data-go="admin-dashboard">← Back to Admin Dashboard</button>`
+              : `<button type="button" class="btn btn-light btn-sm" id="editSkillsModalBtn">Tune My Skills</button>
+                 <button type="button" class="btn btn-primary btn-sm" data-go="compare">Compare Selected (${state.compareCareerIds.length})</button>`}
           </div>
         </div>
 
-        ${!hasInput ? `
+        ${!hasInput && !isAdminPreview ? `
           <div class="card" style="margin-bottom:22px;border-color:var(--brand);background:var(--brand-soft)">
             <div class="row-between">
               <div>
@@ -134,18 +144,23 @@ export async function renderRecommendationsView(container, navigate) {
                   </ul>
 
                   <div class="row-between" style="padding-top:10px;border-top:1px solid var(--line);margin-top:auto">
-                    <div class="row-wrap">
-                      <button type="button" class="btn btn-sm ${isTarget ? 'btn-mint' : 'btn-primary'}" data-set-target="${esc(career.id)}">
-                        ${isTarget ? '✓ Primary Target' : 'Set as Target'}
-                      </button>
-                      <button type="button" class="btn btn-sm ${inCompare ? 'btn-mint' : 'btn-light'}" data-toggle-compare="${esc(career.id)}">
-                        ${inCompare ? '✓ In Compare' : '+ Compare'}
-                      </button>
-                    </div>
-                    <div class="row-wrap">
-                      <button type="button" class="btn btn-ghost btn-sm" data-view-gap="${esc(career.id)}">Skill Gap</button>
+                    ${isAdminPreview ? `
+                      <span class="muted" style="font-size:.82rem">Admin Preview Mode</span>
                       <button type="button" class="btn btn-ghost btn-sm" data-view-detail="${esc(career.id)}">Details</button>
-                    </div>
+                    ` : `
+                      <div class="row-wrap">
+                        <button type="button" class="btn btn-sm ${isTarget ? 'btn-mint' : 'btn-primary'}" data-set-target="${esc(career.id)}">
+                          ${isTarget ? '✓ Primary Target' : 'Set as Target'}
+                        </button>
+                        <button type="button" class="btn btn-sm ${inCompare ? 'btn-mint' : 'btn-light'}" data-toggle-compare="${esc(career.id)}">
+                          ${inCompare ? '✓ In Compare' : '+ Compare'}
+                        </button>
+                      </div>
+                      <div class="row-wrap">
+                        <button type="button" class="btn btn-ghost btn-sm" data-view-gap="${esc(career.id)}">Skill Gap</button>
+                        <button type="button" class="btn btn-ghost btn-sm" data-view-detail="${esc(career.id)}">Details</button>
+                      </div>
+                    `}
                   </div>
                 </article>
               `;
@@ -233,10 +248,17 @@ export async function renderRecommendationsView(container, navigate) {
                   ${c.requiredSkills.map((s) => `<span class="pill pill-neutral">${esc(s.name)} · ${s.targetLevel}%</span>`).join('')}
                 </div>
               </div>
-              <div class="row-between" style="padding-top:12px;border-top:1px solid var(--line)">
-                <button type="button" class="btn btn-light btn-sm" id="modalOpenGapBtn">Analyze Skill Gaps</button>
-                <button type="button" class="btn btn-primary btn-sm" id="modalOpenRoadmapBtn">Open Learning Roadmap →</button>
-              </div>
+              ${!isAdminPreview ? `
+                <div class="row-between" style="padding-top:12px;border-top:1px solid var(--line)">
+                  <button type="button" class="btn btn-light btn-sm" id="modalOpenGapBtn">Analyze Skill Gaps</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="modalOpenRoadmapBtn">Open Learning Roadmap →</button>
+                </div>
+              ` : `
+                <div class="row-between" style="padding-top:12px;border-top:1px solid var(--line)">
+                  <span class="muted" style="font-size:.82rem">Admin Catalog Preview</span>
+                  <button type="button" class="btn btn-primary btn-sm" id="modalBackAdminBtn">Manage in Admin Dashboard</button>
+                </div>
+              `}
             </div>
           `,
           onMount: (bodyEl, close) => {
@@ -249,6 +271,10 @@ export async function renderRecommendationsView(container, navigate) {
               store.setTargetCareer(c.id);
               close();
               navigate('roadmap');
+            });
+            bodyEl.querySelector('#modalBackAdminBtn')?.addEventListener('click', () => {
+              close();
+              navigate('admin-dashboard');
             });
           }
         });

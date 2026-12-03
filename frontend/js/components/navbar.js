@@ -1,28 +1,89 @@
-/* Top Navigation Bar, Mobile Drawer & Theme/Demo Controls */
+/* Role-Aware Top Navigation Bar, Mobile Drawer, Theme & Logout Controls */
 
-import { DEMO_PERSONAS } from '../data/skills.js';
 import { getApiMode } from '../api.js';
-import { store } from '../store.js';
+import { DEMO_PERSONAS } from '../data/skills.js';
+import { clearSessionRole, getSessionRole, store } from '../store.js';
 import { esc, showToast } from '../utils.js';
+import { openModal } from './modal.js';
 
-export const NAV_ITEMS = [
-  { id: 'landing', label: 'Home' },
-  { id: 'profile', label: 'Profile' },
-  { id: 'assessment', label: 'Assessment' },
-  { id: 'recommendations', label: 'Careers' },
-  { id: 'compare', label: 'Compare' },
-  { id: 'skill-gap', label: 'Skill Gap' },
-  { id: 'roadmap', label: 'Roadmap' },
-  { id: 'progress', label: 'Progress' }
-];
+export const ROLE_NAV_ITEMS = {
+  guest: [
+    { id: 'landing', label: 'Home' }
+  ],
+  student: [
+    { id: 'landing', label: 'Home' },
+    { id: 'account', label: 'My Account' },
+    { id: 'resume', label: 'My Resume' },
+    { id: 'assessment', label: 'Assessment' },
+    { id: 'recommendations', label: 'Careers' },
+    { id: 'compare', label: 'Compare' },
+    { id: 'skill-gap', label: 'Skill Gap' },
+    { id: 'roadmap', label: 'Roadmap' },
+    { id: 'progress', label: 'Progress' }
+  ],
+  company: [
+    { id: 'landing', label: 'Home' },
+    { id: 'company-dashboard', label: 'Company Dashboard' },
+    { id: 'account', label: 'My Account' }
+  ],
+  admin: [
+    { id: 'landing', label: 'Home' },
+    { id: 'admin-dashboard', label: 'Admin Dashboard' },
+    { id: 'account', label: 'My Account' },
+    { id: 'recommendations', label: 'Career Catalog' }
+  ]
+};
+
+export function requestLogout() {
+  openModal({
+    title: 'Confirm Logout',
+    bodyHtml: `
+      <div class="stack-md">
+        <p class="muted" style="margin:0">
+          Are you sure you want to log out of your active PathPilot demo session?
+          Your saved account profile, skills, and resume data will stay preserved in this browser.
+        </p>
+        <div class="row-between" style="padding-top:10px;border-top:1px solid var(--line)">
+          <button type="button" class="btn btn-light btn-sm" id="cancelLogoutBtn">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="confirmLogoutBtn" style="background:var(--rose-ink)">
+            Yes, Log Out
+          </button>
+        </div>
+      </div>
+    `,
+    onMount: (bodyEl, close) => {
+      bodyEl.querySelector('#cancelLogoutBtn')?.addEventListener('click', close);
+      bodyEl.querySelector('#confirmLogoutBtn')?.addEventListener('click', () => {
+        clearSessionRole();
+        close();
+        window.location.replace('./login.html');
+      });
+    }
+  });
+}
+
+function getUserBadgeLabel(role, state) {
+  if (role === 'student') {
+    const name = state.profile?.fullName?.trim();
+    return state.activePersonaLabel || (name ? `Student: ${name}` : 'Role: Student');
+  }
+  if (role === 'company') {
+    return `Company: ${state.companyAccount?.companyName || 'Partner'}`;
+  }
+  if (role === 'admin') {
+    return `Admin: ${state.adminAccount?.displayName || 'Administrator'}`;
+  }
+  return 'IGNITRON 2K26 · Team FARMS';
+}
 
 export function renderHeader(onNavigate) {
   const header = document.getElementById('siteHeader');
   if (!header) return;
 
   const state = store.getState();
+  const role = getSessionRole();
   const isDark = state.theme === 'dark';
-  const studentName = state.profile?.fullName?.trim();
+  const navItems = role ? (ROLE_NAV_ITEMS[role] || ROLE_NAV_ITEMS.guest) : ROLE_NAV_ITEMS.guest;
 
   header.innerHTML = `
     <div class="demo-banner no-print">
@@ -30,16 +91,18 @@ export function renderHeader(onNavigate) {
         <span>
           <strong>PathPilot Demo Mode:</strong>
           ${getApiMode() === 'local-demo'
-            ? 'Running transparent local rule-based scoring &amp; browser persistence (ready for Member 2/3 backend &amp; AI integration).'
+            ? 'Client-side demo safeguard &amp; local browser persistence (ready for Member 2/3 backend integration).'
             : 'Connected to Backend &amp; AI Engine API.'}
         </span>
         <div class="row-wrap">
-          <label for="quickPersonaSelect" class="sr-only">Load demo persona</label>
-          <select id="quickPersonaSelect" class="select" style="padding:4px 10px;font-size:.78rem;width:auto;border-radius:8px">
-            <option value="">Load Demo Persona...</option>
-            ${DEMO_PERSONAS.map((p) => `<option value="${esc(p.id)}">${esc(p.profile.fullName)} (${esc(p.profile.preferredDomain)})</option>`).join('')}
-          </select>
-          <span class="pill pill-brand">${esc(state.activePersonaLabel || (studentName ? `Student: ${studentName}` : 'IGNITRON 2K26 · Team FARMS'))}</span>
+          ${role === 'student' ? `
+            <label for="quickPersonaSelect" class="sr-only">Load demo persona</label>
+            <select id="quickPersonaSelect" class="select" style="padding:4px 10px;font-size:.78rem;width:auto;max-width:100%;border-radius:8px">
+              <option value="">Load Demo Persona...</option>
+              ${DEMO_PERSONAS.map((p) => `<option value="${esc(p.id)}">${esc(p.profile.fullName)} (${esc(p.profile.preferredDomain)})</option>`).join('')}
+            </select>
+          ` : ''}
+          <span class="pill pill-brand">${esc(getUserBadgeLabel(role, state))}</span>
         </div>
       </div>
     </div>
@@ -54,7 +117,7 @@ export function renderHeader(onNavigate) {
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        ${NAV_ITEMS.map((item) => `
+        ${navItems.map((item) => `
           <button type="button" class="nav-link ${state.activeView === item.id ? 'active' : ''}"
             data-nav="${item.id}" aria-current="${state.activeView === item.id ? 'page' : 'false'}">
             ${esc(item.label)}
@@ -66,9 +129,13 @@ export function renderHeader(onNavigate) {
         <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle color theme" title="Toggle light/dark theme">
           ${isDark ? '☀️' : '🌙'}
         </button>
-        <button type="button" class="btn btn-primary btn-sm" data-nav="assessment">
-          ${state.assessmentCompleted ? 'Update Assessment' : 'Start Assessment'}
-        </button>
+        ${role ? `
+          <button type="button" class="btn btn-light btn-sm nav-logout-desktop" id="logoutBtn" style="color:var(--rose-ink)">
+            Logout
+          </button>
+        ` : `
+          <a href="./login.html" class="btn btn-primary btn-sm">Login →</a>
+        `}
         <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-label="Open navigation menu">
           ☰
         </button>
@@ -76,19 +143,34 @@ export function renderHeader(onNavigate) {
     </div>
 
     <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
-      ${NAV_ITEMS.map((item) => `
+      ${navItems.map((item) => `
         <button type="button" class="nav-link ${state.activeView === item.id ? 'active' : ''}" data-nav="${item.id}" style="text-align:left">
           ${esc(item.label)}
         </button>
       `).join('')}
+      ${role ? `
+        <button type="button" class="btn btn-light btn-sm" id="mobileLogoutBtn" style="color:var(--rose-ink);margin-top:6px">
+          Logout (${esc(role)})
+        </button>
+      ` : `
+        <a href="./login.html" class="btn btn-primary btn-sm" style="margin-top:6px">Login →</a>
+      `}
     </div>
   `;
+
+  const menuBtn = header.querySelector('#mobileMenuBtn');
+  const drawer = header.querySelector('#mobileDrawer');
+
+  const closeDrawer = () => {
+    drawer?.classList.remove('open');
+    menuBtn?.setAttribute('aria-expanded', 'false');
+  };
 
   header.querySelectorAll('[data-nav]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
       const view = el.dataset.nav;
-      header.querySelector('#mobileDrawer')?.classList.remove('open');
+      closeDrawer();
       onNavigate(view);
     });
   });
@@ -100,8 +182,12 @@ export function renderHeader(onNavigate) {
     showToast(`Switched to ${next} mode`);
   });
 
-  const menuBtn = header.querySelector('#mobileMenuBtn');
-  const drawer = header.querySelector('#mobileDrawer');
+  header.querySelector('#logoutBtn')?.addEventListener('click', requestLogout);
+  header.querySelector('#mobileLogoutBtn')?.addEventListener('click', () => {
+    closeDrawer();
+    requestLogout();
+  });
+
   menuBtn?.addEventListener('click', () => {
     const open = drawer.classList.toggle('open');
     menuBtn.setAttribute('aria-expanded', String(open));

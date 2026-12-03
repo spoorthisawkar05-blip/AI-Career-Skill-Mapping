@@ -394,6 +394,48 @@
   border-bottom: 0;
 }
 
+/* Account Avatar & Resume Sheet */
+.account-avatar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.account-avatar-circle {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-soft), var(--mint));
+  border: 2px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 850;
+  color: var(--brand-ink);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.account-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.resume-sheet {
+  padding: 32px;
+  border: 1px solid var(--line-strong);
+}
+
+.resume-sec-title {
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-ink);
+  margin-bottom: 8px;
+}
+
 @media (max-width: 960px) {
   .hero,
   .assessment-shell {

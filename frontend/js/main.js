@@ -1,41 +1,120 @@
-/* PathPilot Application Entry Point & Hash Router */
+/* PathPilot Application Entry Point, Role-Based Route Guards & Hash Router */
 
-import { NAV_ITEMS, renderHeader } from './components/navbar.js';
-import { store } from './store.js';
+import { renderHeader, requestLogout } from './components/navbar.js';
+import { getSessionRole, store } from './store.js';
+import { showToast } from './utils.js';
+import { renderAccountView } from './views/account.js';
+import { renderAdminDashboardView } from './views/adminDashboard.js';
 import { renderAssessmentView } from './views/assessment.js';
+import { renderCompanyDashboardView } from './views/companyDashboard.js';
 import { renderCompareView } from './views/compare.js';
 import { renderLandingView } from './views/landing.js';
 import { renderProfileView } from './views/profile.js';
 import { renderProgressView } from './views/progress.js';
 import { renderRecommendationsView } from './views/recommendations.js';
+import { renderResumeView } from './views/resume.js';
 import { renderRoadmapView } from './views/roadmap.js';
 import { renderSkillGapView } from './views/skillGap.js';
 
-const VALID_VIEWS = new Set(NAV_ITEMS.map((item) => item.id));
+const ROLE_ALLOWED_VIEWS = {
+  student: new Set([
+    'landing',
+    'account',
+    'resume',
+    'profile',
+    'assessment',
+    'recommendations',
+    'compare',
+    'skill-gap',
+    'roadmap',
+    'progress'
+  ]),
+  company: new Set([
+    'landing',
+    'company-dashboard',
+    'account'
+  ]),
+  admin: new Set([
+    'landing',
+    'admin-dashboard',
+    'account',
+    'recommendations'
+  ])
+};
+
+const DEFAULT_VIEW_BY_ROLE = {
+  student: 'recommendations',
+  company: 'company-dashboard',
+  admin: 'admin-dashboard'
+};
 
 const VIEW_RENDERERS = {
   landing: renderLandingView,
+  account: (main, nav) => renderAccountView(main, nav, requestLogout),
+  resume: renderResumeView,
   profile: renderProfileView,
   assessment: renderAssessmentView,
   recommendations: renderRecommendationsView,
   compare: renderCompareView,
   'skill-gap': renderSkillGapView,
   roadmap: renderRoadmapView,
-  progress: renderProgressView
+  progress: renderProgressView,
+  'company-dashboard': renderCompanyDashboardView,
+  'admin-dashboard': renderAdminDashboardView
 };
 
+const ALL_KNOWN_VIEWS = new Set(Object.keys(VIEW_RENDERERS));
+
 let currentRenderedView = null;
+
+function redirectToLogin() {
+  const main = document.getElementById('appMain');
+  if (main) main.innerHTML = '';
+  window.location.replace('./login.html');
+}
+
+function resolveAuthorizedView(requestedView) {
+  const role = getSessionRole();
+  const cleanView = ALL_KNOWN_VIEWS.has(requestedView) ? requestedView : 'landing';
+
+  if (!role) {
+    if (cleanView === 'landing') return { ok: true, view: 'landing', role: null };
+    return { ok: false, redirectLogin: true };
+  }
+
+  const allowed = ROLE_ALLOWED_VIEWS[role] || new Set(['landing']);
+  if (!allowed.has(cleanView)) {
+    return {
+      ok: false,
+      fallbackView: DEFAULT_VIEW_BY_ROLE[role] || 'landing',
+      denied: true
+    };
+  }
+
+  return { ok: true, view: cleanView, role };
+}
 
 async function renderCurrentView() {
   const state = store.getState();
   document.documentElement.setAttribute('data-theme', state.theme || 'light');
+
+  const check = resolveAuthorizedView(state.activeView);
+  if (check.redirectLogin) {
+    redirectToLogin();
+    return;
+  }
+  if (check.denied) {
+    showToast('Access restricted for your current role.');
+    navigate(check.fallbackView, true, true);
+    return;
+  }
 
   renderHeader(navigate);
 
   const main = document.getElementById('appMain');
   if (!main) return;
 
-  const viewId = VALID_VIEWS.has(state.activeView) ? state.activeView : 'landing';
+  const viewId = check.view;
   const viewChanged = currentRenderedView !== viewId;
   currentRenderedView = viewId;
   const renderer = VIEW_RENDERERS[viewId] || renderLandingView;
@@ -46,15 +125,25 @@ async function renderCurrentView() {
 }
 
 export function navigate(viewId, updateHash = true, forceRender = false) {
-  const nextView = VALID_VIEWS.has(viewId) ? viewId : 'landing';
-  const changed = nextView !== store.getState().activeView;
+  const check = resolveAuthorizedView(viewId);
+  if (check.redirectLogin) {
+    redirectToLogin();
+    return;
+  }
 
-  if (updateHash && window.location.hash !== `#${nextView}`) {
-    window.location.hash = `#${nextView}`;
+  const targetView = check.denied ? check.fallbackView : check.view;
+  if (check.denied) {
+    showToast('Access restricted for your current role.');
+  }
+
+  const changed = targetView !== store.getState().activeView;
+
+  if (updateHash && window.location.hash !== `#${targetView}`) {
+    window.location.hash = `#${targetView}`;
   }
 
   if (changed) {
-    store.setState({ activeView: nextView });
+    store.setState({ activeView: targetView });
     window.scrollTo({ top: 0, behavior: 'instant' });
   } else if (forceRender) {
     renderCurrentView();
@@ -62,11 +151,31 @@ export function navigate(viewId, updateHash = true, forceRender = false) {
   }
 }
 
-function init() {
-  const hashView = window.location.hash.replace(/^#/, '');
-  if (VALID_VIEWS.has(hashView)) {
-    store.setState({ activeView: hashView });
+function stripLegacyQueryParams() {
+  if (window.location.search) {
+    const cleanUrl = `${window.location.pathname}${window.location.hash || ''}`;
+    window.history.replaceState({}, '', cleanUrl);
   }
+}
+
+function init() {
+  stripLegacyQueryParams();
+
+  const rawHash = window.location.hash.replace(/^#/, '');
+  const initialRequested = rawHash || 'landing';
+  const check = resolveAuthorizedView(initialRequested);
+
+  if (check.redirectLogin) {
+    redirectToLogin();
+    return;
+  }
+
+  const initialView = check.denied ? check.fallbackView : check.view;
+  if (check.denied) {
+    window.location.hash = `#${initialView}`;
+  }
+
+  store.state = { ...store.state, activeView: initialView };
 
   store.subscribe((state) => {
     document.documentElement.setAttribute('data-theme', state.theme || 'light');
@@ -77,9 +186,32 @@ function init() {
   });
 
   window.addEventListener('hashchange', () => {
-    const next = window.location.hash.replace(/^#/, '');
-    if (VALID_VIEWS.has(next) && next !== store.getState().activeView) {
-      navigate(next, false);
+    const next = window.location.hash.replace(/^#/, '') || 'landing';
+    const hashCheck = resolveAuthorizedView(next);
+    if (hashCheck.redirectLogin) {
+      redirectToLogin();
+      return;
+    }
+    const safeNext = hashCheck.denied ? hashCheck.fallbackView : hashCheck.view;
+    if (hashCheck.denied) {
+      showToast('Access restricted for your current role.');
+      window.location.hash = `#${safeNext}`;
+    }
+    if (safeNext !== store.getState().activeView) {
+      navigate(safeNext, false);
+    }
+  });
+
+  // Guard against browser Back restoring a cached protected dashboard after logout
+  window.addEventListener('pageshow', () => {
+    const role = getSessionRole();
+    const activeHash = window.location.hash.replace(/^#/, '') || 'landing';
+    if (!role && activeHash !== 'landing') {
+      redirectToLogin();
+      return;
+    }
+    if (role !== getSessionRole() || !role) {
+      renderCurrentView();
     }
   });
 

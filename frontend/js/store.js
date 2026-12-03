@@ -1,8 +1,37 @@
-/* Central Reactive Store with LocalStorage Persistence */
+/* Central Reactive Store with LocalStorage Persistence & Role Session Helpers */
 
 import { DEMO_PERSONAS } from './data/skills.js';
 
 const STORAGE_KEY = 'pathpilot_farms_state_v2';
+const SESSION_ROLE_KEY = 'pathpilotRole';
+export const VALID_ROLES = ['student', 'company', 'admin'];
+
+export function getSessionRole() {
+  try {
+    const role = sessionStorage.getItem(SESSION_ROLE_KEY);
+    return VALID_ROLES.includes(role) ? role : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionRole(role) {
+  if (!VALID_ROLES.includes(role)) return false;
+  try {
+    sessionStorage.setItem(SESSION_ROLE_KEY, role);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSessionRole() {
+  try {
+    sessionStorage.removeItem(SESSION_ROLE_KEY);
+  } catch {
+    // Ignore sessionStorage errors cleanly
+  }
+}
 
 export function createInitialState() {
   return {
@@ -14,6 +43,7 @@ export function createInitialState() {
     profile: {
       fullName: '',
       email: '',
+      phone: '',
       institution: '',
       education: '',
       fieldStudy: '',
@@ -22,8 +52,55 @@ export function createInitialState() {
       weeklyHours: 6,
       learningStyle: 'Project-first (build & learn)',
       githubUrl: '',
-      bio: ''
+      linkedinUrl: '',
+      bio: '',
+      avatarMeta: null
     },
+    companyAccount: {
+      companyName: 'NovaTech Labs (Demo Partner)',
+      contactName: 'Kavya Mehta',
+      workEmail: 'talent@novatech-demo.com',
+      phone: '+91 80000 20202',
+      industry: 'Software & Cloud Products',
+      websiteUrl: 'https://novatech-demo.example',
+      description: 'Demo industry partner offering student internships and project mentorship tracks.',
+      logoMeta: null
+    },
+    adminAccount: {
+      displayName: 'Platform Administrator',
+      workEmail: 'admin.ops@pathpilot-demo.edu',
+      department: 'IGNITRON Ecosystem Operations',
+      scopeLabel: 'Platform-Wide Taxonomy & Role Governance (Demo)',
+      notes: 'Client-side demo administrator account. Sensitive credentials are never exposed in profile state.'
+    },
+    resumeState: {
+      uploadedPdfMeta: null,
+      generated: false,
+      headline: '',
+      summary: '',
+      projectsText: '',
+      generatedAt: null
+    },
+    companyPostings: [
+      {
+        id: 'post-1',
+        title: 'Frontend Engineering Intern (Demo)',
+        domain: 'Software & Cloud',
+        requiredSkills: ['HTML & CSS', 'JavaScript (ES6+)', 'Git & Version Control'],
+        status: 'Approved',
+        workMode: 'Hybrid'
+      },
+      {
+        id: 'post-2',
+        title: 'Data Analytics Trainee (Demo)',
+        domain: 'Data & AI',
+        requiredSkills: ['SQL & Databases', 'Data Visualization', 'Excel / Spreadsheets'],
+        status: 'Pending Review',
+        workMode: 'Remote'
+      }
+    ],
+    adminSkills: [],
+    adminCareerOverrides: {},
     interests: [],
     skills: {},
     workStyle: {
@@ -57,8 +134,14 @@ class Store {
         ...base,
         ...parsed,
         profile: { ...base.profile, ...(parsed.profile || {}) },
+        companyAccount: { ...base.companyAccount, ...(parsed.companyAccount || {}) },
+        adminAccount: { ...base.adminAccount, ...(parsed.adminAccount || {}) },
+        resumeState: { ...base.resumeState, ...(parsed.resumeState || {}) },
         workStyle: { ...base.workStyle, ...(parsed.workStyle || {}) },
         skills: { ...(parsed.skills || {}) },
+        adminCareerOverrides: { ...(parsed.adminCareerOverrides || {}) },
+        adminSkills: Array.isArray(parsed.adminSkills) ? parsed.adminSkills : [],
+        companyPostings: Array.isArray(parsed.companyPostings) ? parsed.companyPostings : base.companyPostings,
         interests: Array.isArray(parsed.interests) ? parsed.interests : [],
         compareCareerIds: Array.isArray(parsed.compareCareerIds) && parsed.compareCareerIds.length
           ? parsed.compareCareerIds
@@ -107,6 +190,89 @@ class Store {
       ...this.state,
       activePersonaLabel: null,
       profile: { ...this.state.profile, ...profilePatch }
+    };
+    this.notify();
+  }
+
+  updateCompanyAccount(patch) {
+    this.state = {
+      ...this.state,
+      companyAccount: { ...this.state.companyAccount, ...patch }
+    };
+    this.notify();
+  }
+
+  updateAdminAccount(patch) {
+    this.state = {
+      ...this.state,
+      adminAccount: { ...this.state.adminAccount, ...patch }
+    };
+    this.notify();
+  }
+
+  updateResumeState(patch) {
+    this.state = {
+      ...this.state,
+      resumeState: { ...this.state.resumeState, ...patch }
+    };
+    this.notify();
+  }
+
+  addCompanyPosting(posting) {
+    const next = {
+      id: `post-${Date.now()}`,
+      status: 'Pending Review',
+      ...posting
+    };
+    this.state = {
+      ...this.state,
+      companyPostings: [next, ...this.state.companyPostings]
+    };
+    this.notify();
+  }
+
+  deleteCompanyPosting(id) {
+    this.state = {
+      ...this.state,
+      companyPostings: this.state.companyPostings.filter((p) => p.id !== id)
+    };
+    this.notify();
+  }
+
+  setPostingStatus(id, status) {
+    this.state = {
+      ...this.state,
+      companyPostings: this.state.companyPostings.map((p) => (p.id === id ? { ...p, status } : p))
+    };
+    this.notify();
+  }
+
+  addAdminSkill(skill) {
+    const exists = this.state.adminSkills.some((s) => s.id === skill.id);
+    if (exists) return false;
+    this.state = {
+      ...this.state,
+      adminSkills: [...this.state.adminSkills, skill]
+    };
+    this.notify();
+    return true;
+  }
+
+  removeAdminSkill(skillId) {
+    this.state = {
+      ...this.state,
+      adminSkills: this.state.adminSkills.filter((s) => s.id !== skillId)
+    };
+    this.notify();
+  }
+
+  setCareerOutlookOverride(careerId, outlookLabel) {
+    this.state = {
+      ...this.state,
+      adminCareerOverrides: {
+        ...this.state.adminCareerOverrides,
+        [careerId]: outlookLabel
+      }
     };
     this.notify();
   }
@@ -217,7 +383,11 @@ class Store {
       assessmentCompleted: true,
       assessmentStep: 4,
       activePersonaLabel: persona.badge,
-      profile: { ...persona.profile },
+      profile: {
+        ...this.state.profile,
+        ...persona.profile,
+        avatarMeta: this.state.profile.avatarMeta || null
+      },
       interests: [...persona.interests],
       skills: { ...persona.skills },
       workStyle: { ...persona.workStyle },

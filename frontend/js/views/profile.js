@@ -19,6 +19,8 @@ export function renderProfileView(container, navigate) {
           <p class="muted" style="margin:6px 0 0">Register your details locally or load a demo student persona to test the ecosystem.</p>
         </div>
         <div class="row-wrap">
+          <button type="button" class="btn btn-light btn-sm" data-go="account">My Account</button>
+          <button type="button" class="btn btn-light btn-sm" data-go="resume">My Resume</button>
           <button type="button" class="btn btn-light btn-sm" id="exportProfileBtn">Export Profile JSON</button>
           <button type="button" class="btn btn-ghost btn-sm" id="resetAllBtn" style="color:var(--rose-ink)">Reset Demo Data</button>
         </div>
@@ -145,7 +147,9 @@ export function renderProfileView(container, navigate) {
     renderProfileView(container, navigate);
   });
 
-  container.querySelector('[data-go="assessment"]')?.addEventListener('click', () => navigate('assessment'));
+  container.querySelectorAll('[data-go]').forEach((btn) => {
+    btn.addEventListener('click', () => navigate(btn.dataset.go));
+  });
 
   container.querySelector('#profileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();

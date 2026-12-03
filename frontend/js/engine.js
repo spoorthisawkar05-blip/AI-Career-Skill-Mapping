@@ -2,12 +2,16 @@
 
 import { CAREER_CATALOG } from './data/careers.js';
 import { INTEREST_CATALOG, SKILL_CATALOG } from './data/skills.js';
+import { store } from './store.js';
 
 const SKILL_MAP = new Map(SKILL_CATALOG.map((s) => [s.id, s]));
 const INTEREST_MAP = new Map(INTEREST_CATALOG.map((i) => [i.id, i]));
 
 export function getSkillName(skillId) {
-  return SKILL_MAP.get(skillId)?.name || skillId;
+  const base = SKILL_MAP.get(skillId)?.name;
+  if (base) return base;
+  const adminMatch = (store.getState().adminSkills || []).find((s) => s.id === skillId);
+  return adminMatch?.name || skillId;
 }
 
 export function getInterestLabel(interestId) {
@@ -131,7 +135,13 @@ function scoreCareer(career, state) {
 }
 
 export function computeCareerRecommendations(state) {
-  const results = CAREER_CATALOG.map((career) => scoreCareer(career, state));
+  const overrides = state.adminCareerOverrides || {};
+  const results = CAREER_CATALOG.map((career) => {
+    const effectiveCareer = overrides[career.id]
+      ? { ...career, illustrativeOutlook: overrides[career.id] }
+      : career;
+    return scoreCareer(effectiveCareer, state);
+  });
   results.sort((a, b) => b.matchScore - a.matchScore);
   return results;
 }

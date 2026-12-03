@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PathPilot — Role-based Demo Login for Student, Company, and Administrator access.">
+  <title>PathPilot | Login</title>
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles/components.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 15% 15%, var(--brand-soft), transparent 45%),
+                  radial-gradient(circle at 85% 85%, var(--mint), transparent 45%),
+                  var(--paper);
+      padding: 24px 16px;
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 450px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 34px 30px;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-head {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 850;
+      font-size: 1.45rem;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+    }
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap .input {
+      padding-right: 76px;
+    }
+    .toggle-pw {
+      position: absolute;
+      right: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--brand-ink);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .demo-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .login-status {
+      min-height: 1.4em;
+      font-size: 0.88rem;
+      font-weight: 650;
+      text-align: center;
+      margin: 12px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-wrap">
+    <div class="login-card">
+      <div class="login-head">
+        <div class="login-logo">
+          <span class="brand-mark">P</span>
+          <span>PathPilot</span>
+        </div>
+        <p class="muted" style="margin:0;font-size:.94rem">Your Career. Your Future. · Team FARMS</p>
+      </div>
+
+      <div id="activeSessionBox" class="hidden" style="margin-bottom:18px;padding:12px 14px;border-radius:14px;background:var(--brand-soft);border:1px solid var(--brand)">
+        <div class="row-between">
+          <span style="font-size:.86rem">Signed in as <strong id="activeSessionRole"></strong></span>
+          <a id="continueDashboardLink" href="./index.html" class="btn btn-primary btn-sm">Open Dashboard →</a>
+        </div>
+      </div>
+
+      <form id="loginForm" class="stack-md" novalidate>
+        <div class="field">
+          <label for="role">Login As</label>
+          <select id="role" class="select" required>
+            <option value="student">Student</option>
+            <option value="company">Company</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              class="input"
+              placeholder="Enter demo role password"
+              autocomplete="current-password"
+              required
+            >
+            <button type="button" class="toggle-pw" id="togglePassword" aria-pressed="false">Show</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%">
+          Login to PathPilot →
+        </button>
+
+        <p class="login-status" id="message" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="demo-note">
+        <strong>Demo Safeguard Notice:</strong> Role login uses client-side demo checks (`sessionStorage`) for IGNITRON 2K26 presentation only. Production security requires backend authentication.
+      </div>
+
+      <div class="row-between" style="margin-top:18px;font-size:.83rem">
+        <a href="./index.html#landing" class="muted" style="text-decoration:underline">← Explore Public Landing Page</a>
+        <span class="muted">© 2026 PathPilot</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const credentials = {
+        admin: 'admin@1234',
+        student: 'student@1234',
+        company: 'company@1234'
+      };
+
+      const roleDashboards = {
+        student: './index.html#recommendations',
+        company: './index.html#company-dashboard',
+        admin: './index.html#admin-dashboard'
+      };
+
+      try {
+        const raw = localStorage.getItem('pathpilot_farms_state_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.theme) {
+            document.documentElement.setAttribute('data-theme', parsed.theme);
+          }
+        }
+      } catch {
+        // Ignore storage read issues
+      }
+
+      const existingRole = sessionStorage.getItem('pathpilotRole');
+      if (existingRole && roleDashboards[existingRole]) {
+        const box = document.getElementById('activeSessionBox');
+        const label = document.getElementById('activeSessionRole');
+        const link = document.getElementById('continueDashboardLink');
+        if (box && label && link) {
+          label.textContent = existingRole.charAt(0).toUpperCase() + existingRole.slice(1);
+          link.href = roleDashboards[existingRole];
+          box.classList.remove('hidden');
+        }
+      }
+
+      const toggleBtn = document.getElementById('togglePassword');
+      const pwInput = document.getElementById('password');
+      toggleBtn.addEventListener('click', function () {
+        const show = pwInput.type === 'password';
+        pwInput.type = show ? 'text' : 'password';
+        this.textContent = show ? 'Hide' : 'Show';
+        this.setAttribute('aria-pressed', String(show));
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const role = document.getElementById('role').value;
+        const password = pwInput.value;
+        const message = document.getElementById('message');
+
+        if (!password) {
+          message.style.color = 'var(--rose-ink)';
+          message.textContent = 'Please enter your password.';
+          pwInput.focus();
+          return;
+        }
+
+        if (credentials[role] === password) {
+          sessionStorage.setItem('pathpilotRole', role);
+          message.style.color = 'var(--mint-ink)';
+          message.textContent = 'Login successful! Redirecting to your dashboard...';
+          setTimeout(() => {
+            window.location.replace(roleDashboards[role] || './index.html#landing');
+          }, 450);
+        } else {
+          message.style.color = 'var(--rose-ink)';
+          message.textContent = 'Incorrect password. Please try again.';
+          pwInput.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -17,7 +17,8 @@ export function mountSkillSelector(container, options = {}) {
     const selected = state.skills || {};
     const selectedEntries = Object.entries(selected);
 
-    const filteredSkills = SKILL_CATALOG.filter((skill) => {
+    const allSkills = [...SKILL_CATALOG, ...(state.adminSkills || [])];
+    const filteredSkills = allSkills.filter((skill) => {
       const catOk = activeCategory === 'All' || skill.category === activeCategory;
       const queryOk = !query || skill.name.toLowerCase().includes(query.toLowerCase());
       return catOk && queryOk;

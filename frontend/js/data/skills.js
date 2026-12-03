@@ -74,6 +74,7 @@ export const DEMO_PERSONAS = [
     profile: {
       fullName: 'Aarav Sharma',
       email: 'aarav.demo@farms-ignitron.edu',
+      phone: '+91 90000 10001',
       institution: 'National Institute of Engineering',
       education: 'Undergraduate',
       fieldStudy: 'Computer Science / IT',
@@ -82,6 +83,7 @@ export const DEMO_PERSONAS = [
       weeklyHours: 8,
       learningStyle: 'Project-first (build & learn)',
       githubUrl: 'https://github.com/aarav-demo',
+      linkedinUrl: 'https://linkedin.com/in/aarav-demo',
       bio: 'Enjoy building interactive web tools and curious about scalable backend & AI integrations.'
     },
     interests: ['building-apps', 'automation', 'cloud-infra'],
@@ -118,6 +120,7 @@ export const DEMO_PERSONAS = [
     profile: {
       fullName: 'Meera Nair',
       email: 'meera.demo@farms-ignitron.edu',
+      phone: '+91 90000 10002',
       institution: 'IGNITRON Tech University',
       education: 'Undergraduate',
       fieldStudy: 'Science',
@@ -126,6 +129,7 @@ export const DEMO_PERSONAS = [
       weeklyHours: 6,
       learningStyle: 'Visual & guided notebooks',
       githubUrl: 'https://github.com/meera-demo',
+      linkedinUrl: 'https://linkedin.com/in/meera-demo',
       bio: 'Passionate about finding meaningful patterns in datasets and building interpretable ML workflows.'
     },
     interests: ['data-ai', 'research', 'product-leadership'],
@@ -160,6 +164,7 @@ export const DEMO_PERSONAS = [
     profile: {
       fullName: 'Rohan Kulkarni',
       email: 'rohan.demo@farms-ignitron.edu',
+      phone: '+91 90000 10003',
       institution: 'School of Digital Design',
       education: 'Diploma',
       fieldStudy: 'Arts / Humanities',
@@ -168,6 +173,7 @@ export const DEMO_PERSONAS = [
       weeklyHours: 10,
       learningStyle: 'Critique, prototypes & case studies',
       githubUrl: '',
+      linkedinUrl: 'https://linkedin.com/in/rohan-demo',
       bio: 'Focused on accessible interfaces, human-centered flows, and turning prototypes into crisp frontend code.'
     },
     interests: ['design-ux', 'building-apps', 'product-leadership'],
