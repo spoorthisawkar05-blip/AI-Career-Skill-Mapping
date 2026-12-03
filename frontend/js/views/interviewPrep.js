@@ -5,20 +5,31 @@ import { store } from '../store.js';
 import { esc, showToast } from '../utils.js';
 
 export async function renderInterviewPrepView(container, navigate) {
-  async function render() {
-    const state = store.getState();
-    const res = await PathPilotAPI.getInterviewPrep();
+  const res = await PathPilotAPI.getInterviewPrep();
+  const state = store.getState();
 
-    const dbConnected = Boolean(res?.dbConnected);
-    const targetCareerTitle = res?.targetCareerTitle || 'Software Developer';
-    const topics = res?.topics || [
-      { id: 'dsa-arrays', category: 'Technical · DSA', title: 'Arrays, Hash Maps & Two-Pointer Patterns', prompt: 'Explain time/space trade-offs of hash tables vs balanced trees.' },
-      { id: 'rest-apis', category: 'Technical · Backend', title: 'RESTful API Design, HTTP Status Codes & Auth', prompt: 'Walk through how you validate requests and protect role-based routes.' },
-      { id: 'sql-queries', category: 'Technical · Data', title: 'Data Modeling & Query Optimization', prompt: 'How do you diagnose and optimize a slow MongoDB or SQL query?' },
-      { id: 'star-project', category: 'Behavioral · STAR', title: 'Project Ownership & Debugging Walkthrough', prompt: 'Describe a tough bug you solved in PathPilot or a college project using STAR.' }
-    ];
+  const dbConnected = Boolean(res?.dbConnected);
+  const targetCareerTitle = res?.targetCareerTitle || 'Software Developer';
+  const topics = res?.topics || [
+    { id: 'dsa-arrays', category: 'Technical · DSA', title: 'Arrays, Hash Maps & Two-Pointer Patterns', prompt: 'Explain time/space trade-offs of hash tables vs balanced trees.' },
+    { id: 'rest-apis', category: 'Technical · Backend', title: 'RESTful API Design, HTTP Status Codes & Auth', prompt: 'Walk through how you validate requests and protect role-based routes.' },
+    { id: 'sql-queries', category: 'Technical · Data', title: 'Data Modeling & Query Optimization', prompt: 'How do you diagnose and optimize a slow MongoDB or SQL query?' },
+    { id: 'star-project', category: 'Behavioral · STAR', title: 'Project Ownership & Debugging Walkthrough', prompt: 'Describe a tough bug you solved in PathPilot or a college project using STAR.' }
+  ];
 
-    const prep = dbConnected && res?.prep ? res.prep : state.interviewPrep || { completedTopics: [], confidenceRating: 3, mockNotes: '' };
+  let prep =
+    dbConnected && res?.prep
+      ? { ...res.prep, completedTopics: [...(res.prep.completedTopics || [])] }
+      : { ...(state.interviewPrep || { completedTopics: [], confidenceRating: 3, mockNotes: '' }) };
+
+  function syncDraftInputsFromDom() {
+    const confEl = container.querySelector('#prepConfidence');
+    const notesEl = container.querySelector('#prepNotes');
+    if (confEl) prep.confidenceRating = Number(confEl.value) || 3;
+    if (notesEl) prep.mockNotes = notesEl.value;
+  }
+
+  function render() {
     const completedSet = new Set(prep.completedTopics || []);
     const pct = topics.length ? Math.round((completedSet.size / topics.length) * 100) : 0;
 
@@ -100,13 +111,14 @@ export async function renderInterviewPrepView(container, navigate) {
 
     container.querySelectorAll('[data-prep-topic]').forEach((cb) => {
       cb.addEventListener('change', () => {
+        syncDraftInputsFromDom();
         if (cb.checked) completedSet.add(cb.dataset.prepTopic);
         else completedSet.delete(cb.dataset.prepTopic);
-        const updatedPrep = {
+        prep = {
           ...prep,
           completedTopics: [...completedSet]
         };
-        store.setState({ interviewPrep: updatedPrep });
+        store.setState({ interviewPrep: prep });
         render();
       });
     });
@@ -119,18 +131,24 @@ export async function renderInterviewPrepView(container, navigate) {
         confidenceRating: Number(container.querySelector('#prepConfidence').value) || 3,
         mockNotes: container.querySelector('#prepNotes').value.trim()
       };
-      store.setState({ interviewPrep: { ...payload, lastPracticedAt: new Date().toISOString() } });
       try {
-        await PathPilotAPI.saveInterviewPrep(payload);
+        const saveRes = await PathPilotAPI.saveInterviewPrep(payload);
+        if (!saveRes?.persisted) {
+          err.textContent = saveRes?.message || 'MongoDB unavailable — changes were not persisted to the database.';
+          showToast('Not saved — MongoDB unavailable.');
+          return;
+        }
+        prep = { ...(saveRes.prep || payload), lastPracticedAt: saveRes.prep?.lastPracticedAt || new Date().toISOString() };
+        store.setState({ interviewPrep: prep });
         err.textContent = '';
         showToast('Interview preparation progress saved to MongoDB!');
         render();
       } catch (apiErr) {
-        err.textContent = apiErr.message || 'MongoDB unavailable — saved in browser session only.';
-        showToast('MongoDB offline — not saved to database.');
+        err.textContent = apiErr.message || 'MongoDB unavailable — changes were not persisted to the database.';
+        showToast('Not saved — MongoDB unavailable.');
       }
     });
   }
 
-  await render();
+  render();
 }
