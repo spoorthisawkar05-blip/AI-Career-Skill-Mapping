@@ -1,12 +1,11 @@
-
 // AI Career & Skill Mapping Dashboard
 
 async function loadDashboard() {
     try {
-        const response = await fetch("data/sample-data.json");
+        const response = await fetch("/api/student");
 
         if (!response.ok) {
-            throw new Error("Unable to load dashboard data.");
+            throw new Error("Unable to load data from MongoDB.");
         }
 
         const data = await response.json();
@@ -22,7 +21,7 @@ async function loadDashboard() {
         console.error("Dashboard Error:", error);
 
         document.getElementById("careerRecommendation").textContent =
-            "Unable to load dashboard data. Please run the project using Live Server and check sample-data.json.";
+            "Unable to load dashboard data. Please check the MongoDB server.";
     }
 }
 
@@ -55,10 +54,7 @@ function createSkillChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 100
-                }
+                y: { beginAtZero: true, max: 100 }
             }
         }
     });
@@ -84,10 +80,7 @@ function createGapChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                y: {
-                    beginAtZero: true,
-                    max: 100
-                }
+                y: { beginAtZero: true, max: 100 }
             }
         }
     });
@@ -111,10 +104,7 @@ function createCareerChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                x: {
-                    beginAtZero: true,
-                    max: 100
-                }
+                x: { beginAtZero: true, max: 100 }
             }
         }
     });
@@ -139,9 +129,7 @@ function createProgressChart(data) {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: {
-                    position: "bottom"
-                }
+                legend: { position: "bottom" }
             }
         }
     });
